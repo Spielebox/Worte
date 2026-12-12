@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Worte</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#14485a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2314485a'/%3E%3Cg transform='rotate(-6 50 42)'%3E%3Crect x='24' y='14' width='52' height='52' rx='8' fill='%23f5e6bd'/%3E%3Ctext x='50' y='55' font-family='Arial' font-weight='800' font-size='38' text-anchor='middle' fill='%232b2b2b'%3EW%3C/text%3E%3C/g%3E%3Crect x='24' y='74' width='11' height='11' rx='2' fill='%232f7d49'/%3E%3Crect x='38' y='74' width='11' height='11' rx='2' fill='%23f0a53a'/%3E%3Crect x='52' y='74' width='11' height='11' rx='2' fill='%236f6859'/%3E%3Crect x='66' y='74' width='11' height='11' rx='2' fill='%232f7d49'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@500;600;700;800&family=DM+Sans:wght@500;600;700&family=Fraunces:wght@700&family=Bitter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14485a;--text:#fff;--muted:#b7d3dc;--tile-r:5px;--tile-bw:2px;--tile-sh:0 3px 0 rgba(0,0,0,.3);--tile-empty-bg:#1d6074;--tile-empty-bc:#0e3644;--typed-bg:#f5e6bd;--typed-fg:#2b2b2b;--typed-bc:#d9c589;--c-bg:#2f7d49;--c-fg:#fff;--p-bg:#f0a53a;--p-fg:#2b2b2b;--x-bg:#6f6859;--x-fg:#fff;--key-bg:#f5e6bd;--key-fg:#2b2b2b;--key-r:6px;--key-sh:0 3px 0 #bfa66a;--kc-bg:#2f7d49;--kc-fg:#fff;--kp-bg:#f0a53a;--kp-fg:#2b2b2b;--kx-bg:#0e3644;--kx-fg:#b7d3dc;--seg-bg:#0e3644;--seg-r:8px;--seg-on-bg:#f5e6bd;--seg-on-fg:#2b2b2b;--btn-bg:#f5e6bd;--btn-fg:#2b2b2b;--btn-r:8px;--btn-sh:0 3px 0 #bfa66a;--ghost-bd:1.5px solid #8fb6c3;--card-bg:#0e3644;--card-bd:1px solid #1d6074;--ok:#f5e6bd;--font:'Montserrat',system-ui,sans-serif;--tfont:'Montserrat',system-ui,sans-serif;--tls:.1em}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);touch-action:manipulation}
+body{display:flex;justify-content:center}
+#app{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;padding:12px 16px calc(14px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;position:relative}
+button,input,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer}
+.hdr{display:flex;align-items:center;justify-content:space-between;min-height:44px;flex:none}
+.hdr h1{margin:0;font-size:18px;font-weight:800;text-align:center;flex:1}
+.ib{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:10px;color:var(--text)}
+.ib svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sp{width:44px;height:44px;flex:none}
+.muted{color:var(--muted)}
+.t{display:flex;align-items:center;justify-content:center;aspect-ratio:1;width:100%;font-family:var(--tfont);font-weight:700;font-size:min(8vw,32px);border:var(--tile-bw) solid var(--tile-empty-bc);border-radius:var(--tile-r);background:var(--tile-empty-bg);color:var(--text);text-transform:uppercase}
+.t.typed{background:var(--typed-bg);color:var(--typed-fg);border-color:var(--typed-bc);box-shadow:var(--tile-sh);transform:scale(1.02)}
+.t.c{background:var(--c-bg);color:var(--c-fg);border-color:var(--c-bg);box-shadow:var(--tile-sh)}
+.t.p{background:var(--p-bg);color:var(--p-fg);border-color:var(--p-bg);box-shadow:var(--tile-sh)}
+.t.x{background:var(--x-bg);color:var(--x-fg);border-color:var(--x-bg);box-shadow:var(--tile-sh)}
+.t.rev{animation:flip .5s both}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.row.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.board{display:flex;flex-direction:column;gap:6px;width:min(100%,330px);margin:0 auto}
+.kb{display:flex;flex-direction:column;gap:7px;margin-top:auto;padding-top:10px;flex:none}
+.kr{display:flex;gap:5px;justify-content:center}
+.k{flex:1;min-width:0;max-width:44px;height:52px;border:0;border-radius:var(--key-r);background:var(--key-bg);color:var(--key-fg);box-shadow:var(--key-sh);font-weight:700;font-size:16px;padding:0;text-transform:uppercase}
+.k.w{max-width:62px;flex:1.5;font-size:18px}
+.k.c{background:var(--kc-bg);color:var(--kc-fg)}.k.p{background:var(--kp-bg);color:var(--kp-fg)}.k.x{background:var(--kx-bg);color:var(--kx-fg)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border:0;border-radius:var(--btn-r);background:var(--btn-bg);color:var(--btn-fg);box-shadow:var(--btn-sh);font-weight:800;font-size:16px;flex:none}
+.btn.ghost{background:transparent;color:var(--text);border:var(--ghost-bd);box-shadow:none;font-weight:700}
+.rowb .btn{width:auto;flex:1}
+.btn.sm{height:44px;font-size:14px;width:auto;flex:1}
+.btn:disabled{opacity:.45}
+.seg{display:flex;background:var(--seg-bg);border-radius:var(--seg-r);padding:3px;gap:3px;flex:none}
+.seg button{flex:1;height:38px;border:0;border-radius:calc(var(--seg-r) - 2px);background:transparent;font-weight:700;font-size:14px;color:var(--text)}
+.seg button.on{background:var(--seg-on-bg);color:var(--seg-on-fg)}
+.card{background:var(--card-bg);border:var(--card-bd);border-radius:12px;padding:14px;flex:none}
+h2.s{margin:20px 0 8px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;flex:none}
+.li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;border-bottom:var(--card-bd);flex:none;width:100%;background:transparent;border-top:0;border-left:0;border-right:0;text-align:left;padding:6px 0;color:var(--text)}
+.li .a{font-size:16px;font-weight:600}.li .b{font-size:13px;color:var(--muted);margin-top:2px}
+.badge{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;border:1.5px solid var(--muted);color:var(--muted);flex:none}
+.badge.c{background:var(--c-bg);color:var(--c-fg);border-color:var(--c-bg)}
+input.txt,textarea.txt{width:100%;height:48px;border-radius:10px;border:var(--card-bd);background:var(--card-bg);color:var(--text);padding:0 14px;font-size:16px}
+textarea.txt{height:90px;padding:10px 14px;font-size:13px}
+.logo{display:flex;gap:6px;justify-content:center}
+.logo .t{width:52px;font-size:28px;text-transform:uppercase}
+.toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;z-index:9;max-width:90%;text-align:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.stat{background:var(--card-bg);border:var(--card-bd);border-radius:12px;padding:12px}
+.stat .l{font-size:12px;color:var(--muted);font-weight:600}.stat .v{font-size:24px;font-weight:800;margin-top:4px}.stat .u{font-size:12px;color:var(--muted)}
+.bar{display:flex;align-items:center;gap:10px;height:28px;flex:none}.bar i{width:16px;text-align:center;font-style:normal;font-size:13px;font-weight:700;color:var(--muted)}.bar div{flex:1}.bar b{display:flex;align-items:center;justify-content:flex-end;padding-right:6px;height:20px;border-radius:5px;background:var(--c-bg);color:var(--c-fg);font-size:12px;min-width:24px}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp td,table.cmp th{padding:8px 14px;text-align:right;border-top:var(--card-bd)}table.cmp th{font-size:12px;color:var(--muted);border-top:0;padding-bottom:4px}table.cmp td:first-child,table.cmp th:first-child{text-align:left;color:var(--muted)}table.cmp td{font-weight:800}table.cmp td:first-child{font-weight:500}
+.blk{border:var(--card-bd);background:var(--card-bg);border-radius:12px;overflow:hidden;margin-top:12px;flex:none}.blk .h{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px 2px}.blk .h b{font-size:15px}.blk .h span{font-size:12px;color:var(--muted)}
+.ref{margin-top:12px;border-radius:12px;border:var(--card-bd);background:var(--card-bg);overflow:hidden;flex:none}.ref>div{display:flex;gap:12px;padding:11px 14px;font-size:14px;line-height:1.4}.ref>div+div{border-top:var(--card-bd)}.ref b{flex:0 0 112px}
+.guide h3{margin:24px 0 0;font-size:16px;font-weight:800;flex:none}
+.grow{flex:1}.sm{font-size:13px}.c{text-align:center}
+.end{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.end .pn{width:100%;max-width:480px;background:var(--bg);border-radius:18px 18px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:92%;overflow:auto;border-top:var(--card-bd)}
+.mini{display:grid;grid-template-columns:repeat(5,22px);gap:3px;justify-content:center}.mini .t{width:22px;border-width:0;border-radius:3px;font-size:0}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;height:22px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+// ====== Einstellungen zum Anpassen ======
+const API_URL = ''; // z. B. 'https://worte-api.DEINNAME.workers.dev/api/sync'  (leer = nur Einzelspiel, ohne Ergebnis-Rückmeldung)
+const DAILY_START = '2026-12-14'; // Startdatum der Tageswort-Reihe
+const DAILY_SEED = 20261214;
+// ====== Wortlisten ======
+const LOESUNG = 'abbau abend abgas abort abruf abtei abzug achse acker acryl adels adern adieu adler aehre aeste affen agent agile agrar ahmen ahnen ahnte ahorn akkus akten aktie aktiv akute alarm alben album algen alias alibi allee allzu alpen alpha alpin altar altem alten alter altes ampel amrum amsel amtes anbau anbei andre angel anger angst anker anmut anode anruf antik antun anzug apart apfel april apsis arche areal arena argen argon armee armen armer armes armut aroma arten artet artig asche asket atlas atmen atmet atoll atome audio augen auges autor autos axiom babys backe backt baden bades badet bahnt bahre ballt banal bande bange bangt banjo banne barak barde bares barke baron basar basen basis baten bauch bauen bauer baute beben bebte beere beete begab beige beine beize bekam belag beleg bellt berge bergs beruf besen beste beten betet beton bette beugt beule beute bezog bezug bibel biber biege biegt biene biere biete biker bilde binde birgt birke birne bison bitte blank blase blass blatt blaue blech bleib blick blieb blies blind blitz block bloed blogs blond bloss bluem bluff blume bluse blute boden boeen boese boete bogen bohle bohne bohrt bombe bonus boote borke borte bosse boten bowle boxen boxer brach brand braue braun braut brave breit brems brett brief brise brote bruch brust buben buche buchs bucht buden buero buhen buhlt bulle bunde bunte busch busen busse cache cello chaos chefs chlor chors chrom clown coole creme curry dabei dachs daher damen dampf dandy danke dankt dante darms datei daten datum dauer davor decke decks deckt degen dehnt deich dekan dekor delle delta demos demut denim denke denkt depot derbe derby deute diaet dicht dicke diebe diele diene dient dinge diode disco docht docks dogge dogma dohle dolch donut doofe dorne dosen dosis draht drall drama drang drauf dreck drehe dreht drein dress drift dritt droge drohe droht druck duale duden duell duene duenn duerr duese duett dulde dumme dumpf dunst durst dusch dusel duzen ebbte ebene ebnen ebnet echse echte ecken eckig edlem edlen edler edles ehren ehrte eiche eiern eifer eigen eigne eilen eilig eilte eimer einig eisen eises eisig eitel eklat eklig elche elend elfen elite emsig enden endes endet engel engem engen enger enges enkel enorm enten enzym erben erbin erbse erbte erden ergab erhob erker erlag erlen ernst ernte esche essay essen esser essig etage ethik ethos eulen euros event ewige exakt extra fabel fachs faden fader fahle fahne fahre fahrt faire fakir falke falle falte fange farbe farce farne fasan faser fasse fasst fatal faule fauna faust fazit feder fegen feger fegte fehde fehle fehlt feier feige feile feilt feind feine felge felle ferne ferse fesch feste fette feuer fibel ficht fidel fiele fiese figur filet filme filmt final finde finne finte firma first fisch fixen fjord flach flair flaue flaum fleck flink flirt flora floss flott fluch flugs fluid fluor flure fluss flute foehn folge folgt folie fonds foren formt forst forum fotos fouls foyer frack frage fragt frass frech freie fremd freue freut frist frohe fromm front frost frueh frust fuchs fuder fuege fuegt fugen fuhre funde funke funkt furie fusel fusse fusst futur gabel gaben gaebe gaert galle gamma gange gangs garbe garde garen garne gasse gatte gebar geben geber gebet gebot gehen gehst geier geige geiss geist geizt gelbe gelee gelte gemse genau genen genie genom genre genug gerne gerte geste getan getto gibst gicht gifte gilde ginge glanz glatt gleis glich glied glitt gnade golfs gongs gosse grabe grade gramm graph graue greis grell griff grill grimm grips grobe groll gross grube gruen gruft grund gruss gucke guckt guete gulag gummi gunst gurke gurte gurus gutem guten guter gutes haare hacke haelt haeme hafen hafer hagel hagen hager haien haken hakte halbe halde halle hallo hallt halme halte handy hanse harem harfe harke harrt harte hasen hasse hasst haste haube hauch hauen haupt hause haust haute hebel heben heber hecht hecke heere hefen hefte hegen heide heile heilt heime heiss heizt helen helfe helft helle helme hemde hemmt henne herbe herde herrn hetze hetzt heuer heult heuss heute hexen hielt hiess hilfe hilft hinke hinkt hirse hirte hitze hobby hobel hoben hocke hockt hoden hoefe hoehe hoere hoert hofes hoffe hofft hohem hohen hoher hohes hohle holen holme holte honig horde hosen hotel huete hufen human humor humus hunde hupen hurra hymne icons ideal ideen idiot idole idyll ikone iltis image imker immer immun impfe index indiz infos innen innig insel intim intro ionen irren irrer irres irrst irrte jacht jacke jaehe jagen jagte jahre jeans jeher jenem jenen jetzt joker jubel juckt junge jurte juwel kabel kader kaeme kaese kahle kajak kakao kalif kalte kamel kamen kamin kampf kamst kanal kanne kanon kante kanus kappe kappt karat karge karre karte kasse kater katze kauen kaufe kaufs kauft kaute kegel kehle kehre kehrt keile keime keimt keins kekse kelch kelle kenne kennt kerbe kerle kerne kerns kerze kette keule kickt kilos kinos kiosk kippe kippt kirch kiste kitas klage klagt klamm klang klare klaue klaut klebt kleid klein klick klima kling klone klops kloss klotz klubs kluft kluge knabe knall knapp knast knauf knete knick knien kniff knopf knote koala kobra kochs kocht kodex kohle kohls kojen kokon kolik kombi komet komik komma komme kommt konto kopfe kopie koran korps korso koste kotzt krach kraft krake kramt krank kranz krass kraus kraut krebs kreis krepp kreuz krieg krimi krise kroch krone kropf krume krumm kubus kuehe kuehl kuehn kugel kulte kunde kunst kupon kuppe kuren kurse kurve kurze kutte labil labor lache lachs lacht lacke laden ladet laedt laege laerm lagen lager lahmt laien laken lamas lampe lande lange langt lanze larve lasch lasen laser lasse lasst laste latex latte laube lauch lauer laufe laufs lauge laune laute leben leber lebst lebte lecke lecks leckt leder ledig leere leert legal legen leger legte lehne lehnt lehre lehrt leibe leide leier leiht leine leise leite lende lenkt lepra lerne lernt lesen leser letzt leute licht lider liebe liebt liefe liege liegt liess liest lifte ligen lilie limes limit linde linie linke links linse lippe liste liter lobby loben lobes lobte lochs locke lockt loese loess loest loewe logen logik logos lohne lohnt lokal losen loser loses lotos lotse lotto loyal luchs luden luege luegt lugen luken lunge lunte luxus lyrik mache macho macht macke maden maerz mafia magen mager magie magma mahne mahnt mails major makel makro malen maler malte malve mamba mango manie manko manne manns mappe marge marke markt maske masse match matte mauer meere mehrt meile meint meise meist melde menge mensa menue merke merkt messe meter metro meute miene miese miete mikro milbe milch milde miliz mimen mimik minen minis minus minze misch misst mitte mixen mixer mobil model modem moden modul modus moege moewe mofas mokka molch monat monde monte moped mopse moral morde motiv motor motte motto muede muehe mueht muell mulde mumie munde murks musik musse muten mutes mutet mutig mutti nabel nacht nackt nadel naehe nagel nagen nager nahen naher nahte namen narbe nasen nasse natur nebel neffe nehme nehmt neige neigt nelke nenne nennt nervt nette netto netze neuem neuen neuer neues nickt niere niete nimmt nixen nobel noble noete nonne norme notar noten notiz novum nudel nutze nutzt nylon oasen obere obhut obige oblag ochse oefen oelen oesen ofens offen ohren olive omega onkel opern opfer opium optik orale orbit orden order organ orgel orgie orkan orten ortes ortet osten otter ovale oxide ozean paare pacht packe packt paket palme panik panne papas pappe papst parat parka parke parks parkt party passe passt pasta paste paten pater patin patzt pauke pause pedal pegel peilt pelle pelze perle perlt pfade pfahl pfand pfeil pferd pfiff pflug pfote pfund phase photo piano pille pilot pilze pirat piste pixel pizza plage plagt plane plans plant platt platz plump pocht pokal polar polen polka ponys poren porto posen posse prall preis prima prinz probe probt profi prosa proxy prunk psalm pudel puder pulle pulli pulte pumpe pumps pumpt punkt puppe puree puren purer pures puste puten putze putzt qualm quark quarz quasi quell quere quirl quote raben rache radar radio raete ragen ragte rammt rampe rande ranke rapid rasch rasen rasse raste raten rates ratio ratte raubt rauch rauen rauer raums raupe raute reale reben rebus recht recke reden redet reell regal regel regen reger reges regie regte reibt reich reife reift reihe reiht reime reine reise reist reize reizt remis renne rennt rente reste rette revue ricke riege riese riffe rille rinde ringe rings ringt rinne rinnt rippe risse riten ritus ritze robbe roben rohem rohen roher rohre rolle rollt roman rosen rosig rotem roten roter rotes rotor rotte route rubel rubin rudel ruder ruebe rueck ruege ruegt ruehe rufen rufer rugby ruhen ruhig ruhte ruine rumba rumpf runde ruten sache sacht sackt saeen saege saehe saele safes sagen sagst sagte sahen sahne saite salat salbe saldo salon salto salut salve salze samba samen sande sanft satte sauce sauen sauer saugt sauna saure sause saust schaf schal scham schar schau scheu schob schon schub schuf schuh schur seele segel segen segne sehen seher sehne sehnt seide seife seile seins seite sekte selbe selig senat sende senke senkt sense serie serum setze setzt sicht siege siegt siehe sieht sigma silbe silos singe singt sinke sinkt sinne sinnt sippe sirup sitte sitze sitzt skala skalp skier slips slums snack socke sofas sohle solar solde solos sonde sonne sonnt sonst sorge sorgt sorte sosse spaet spalt spann spant spare spart spass spatz speck speer spiel spind spion spitz spore sporn sport spots spott spreu sprit spule spurt staat stach stack stadl stadt stahl stall stamm stand stank starb stare stark starr start staub staus staut steak stege stehe steht steif steil stein stell stern stete stets stich stieg stiel stier stift stile still stils stirn stock stoff stolz stoss streu stroh strom stube stufe stuft stuhl stumm stunt sturm sturz stute suche sucht suess suite summe summt sumpf super suppe surft surrt szene tabak tabus tadel taete tafel tagen tages tagte takte talar taler tango tanne tante tanze tanzt tapir tappt tarif tasse taste taten tatze taube tauen taufe taugt taxen taxis teddy teich teile teils teilt tempo tenne tenor teste tests teuer teure texte theke thema these thron tiara tickt tiefe tiefs tiere tiger tinte tippe tippt tisch titel toast toben tobte todes toene toent toete tolle tollt tonne toren torso torte total totem toten toter totes trage tragt trakt trank traue traum traut treff trend trete treue trick trieb trips trist tritt troll tropf tross trost trueb truhe trunk trupp tuben tuere tuete tuffe tukan tulpe tumor tunke turbo turnt tweed typen typus uebel ueben ueble uebte ufern ufers uhren ulken ultra umbau umgab umher umweg umzug unfug unmut unrat unten uralt urnen vagen vasen vater venen verse video villa viola viren virus visum vlies vogel volke volle vorab voran vorne votum waage waben wache wachs wacht waden waffe wagen wagte wahre waise walze wange wankt wanne wanst wanze warme warne warnt warst warte warze wasch watte weben weber wecke weckt wedel weges wehen wehre wehrt wehte weich weide weihe weile weilt weine weins weint weise weiss weist weite welle welpe wende wenig werbe werfe werft werke werks werte wesen wespe weste wette wicht wicke wiege wiegt wiese wilde wille winde winkt wippe wirbt wirft wirke wirkt wirte wisch wisse wisst witwe witze wobei woche wogen wohle wohne wohnt wolfs wolke wolle wonne worte wovor wrack wuchs wucht wulst wunde wurmt wurst zaehe zahle zahlt zange zaren zarte zebra zeche zecke zehen zehrt zeige zeigt zeile zelle zelte zenit zerrt zeuge zeugs zeugt zicke ziege ziehe zieht ziele zielt ziert zinne zitat zitze zivil zobel zofen zogen zonen zucht zuckt zuege zuges zumal zunft zunge zupft zuruf zutat zutun zuvor zuzug zwang zweck zweig zweit zwerg zwirn zwist zyste'.split(' ').sort();
+const ERLAUBT = new Set('aalen aales aalst aalte aases abart abbat abbau abbog abels abend abgab abgas abhob abhol abkam ablag abort abruf absah absud abtat abtei abtes abtue abtun abtut abweg abwog abzog abzug achim achse achte acker ackre acryl adams adele adeln adels adelt adept adern adieu adler adlig adobe adolf adria adrig aebte aeffe aefft aehre aeons aerob aesen aesse aeste aetna aetze aetzt aeuge aeugt aexte affen affig after agave agent agfas agile agios agrar ahlen ahmen ahmst ahmte ahnde ahnen ahnst ahnte ahorn akaba akkus akten aktes aktie aktiv aktor akute alarm albas alben albre album aldis alert alfas algen alias alibi alice allah allee allem allen aller alles allwo allzu almen alpen alpha alpin altar altem alten alter altes altre ammen amors ampel amrum amsel amten amtes amtet anale anbau anbei anbot anden andre andys angab angel anger angle angst anhob anion anita anjas ankam anker ankes ankre anmut annas annes annie anode anruf ansah antat antik antje anton antue antun antut anwar anzog anzug apart apfel apoll apple april apsis arals arche areal arena argem argen arger arges argon argus aride arien arier armee armem armen armer armes armut arndt arnos aroma arosa array arsch arsen arten artet artig artus asche asiat asien asket aspik assel assen asses aster astes astro asyls atari atems athen atlas atmen atmet atoll atome atoms audio audis augen auges aurel autor autos axels axiom babel babys bachs backe backt baden bades badet bahne bahnt bahre baien balge balgt balle balls ballt balte bambi banal bande bands bange bangt banjo banne bannt bantu barak barde barem baren barer bares bargt barke baron barst basal basar basel basen basic basis baske baten batet batik bator batst bauch bauen bauer baues baums baust baute bayer beate beben bebst bebte becks beeng beere beete beets begab begib behob behrs beide beige beile beils beine beins beize bekam belag beleg belle bellt belog belud berge bergs bergt bernd berns berta berts beruf besah besen beste betel beten betet beton bette betts betty beuge beugt beule beute bevor bewog bezog bezug bghst bibel biber biege biegt biene biere biers biest biete biker bilde bilds bills billy binde binom binse birgt birke birne bison bisse bisst bitte biwak blair blank blase blass blast blatt blaue blech bleib bleis blich blick blieb blies blind blink blitz block bloed blogs blond bloss bluem blues bluff blume bluse blute bluts bocke bocks bockt boden boeen boeig boese boete bogen bogst bohle bohne bohre bohrs bohrt bojen bombe bongo bonns bonus bonze boome booms boomt boote boots borde bords borge borgt boris borke borte bosch boson bosse boten botet botin botst bowle boxen boxer boxte bozen brach braet brand brate braue braun braut brave brech breie breis breit brems brenn brest brett brich brief briet bring brise brite brote brots bruch brumm bruno brust bryan buben buche buchs bucht buden bueck bueke buekt buerd buero buett buges buhen buhle buhlt buhst buhte buken bukst bulle bumse bumst bunde bunds bunte burda burma busch busen bushs busse butan butze bytes cache cadiz calls camps canon carlo carol cathy cebit celle celli cello cents chaos chaot chart chate chats check chefs chice chile china chips chlor choke chors chrom churs circa cisco citys civil clips clone clous clown clubs cluny coate coats cobol codec codes codex colas colts comic coole couch coupe coups cover crash creme crews curie curry cyber dabei dachs daemm daene daher dahin dakar dalai dalis damen damit damms dampf dandy danke danks dankt dante daran darin darms darum datei daten datex dativ datum dauer daune daure david davis davon davor davos deale deals dealt debil decke decks deckt degen dehne dehnt deich deine dekan dekor delhi delle dells delta demos demut denen denim denke denkt depot depps derbe derby deren derer desto deute devon devot dhabi diaet diana dicht dicke diebe diebs diele diene dient diese dildo dills dimme dimmt dinar dinge dings diode dipol dirks dirne disco divas diwan docht docks doese doest dogen dogge dogma dohle dokus dolch dolly domen domes donau donut doofe doras dorfe dorfs doris dorne dorns dorre dorrt dosen dosis dover draht drall drama drang drauf dreck drehe dreht drein dress drift drink dritt droge drohe droht druck duale dubai dubio ducke duckt dudel duden duell duene duenn duerr duese duett dufte dufts dulde dumas dumme dummy dumpf dungs dunst durch durst dusch dusel dutte dutts duzen duzte ebays ebben ebbst ebbte ebene ebern ebers ebert ebnen ebnet echos echse echte ecken eckig eckst eckte edeka edens eders edgar edith edlem edlen edler edles edukt efeus egeln egels eggen egons ehren ehrst ehrte eiben eiche eicht eiden eides eiern eifel eifer eifre eigen eigne eilen eilig eilst eilte eimer einem einen einer eines einig einst einte eisen eises eisig eitel eiter eitle eitre ekele ekeln ekels ekelt eklat eklig ekzem elans elche elchs elend elfen elfte elias elite eliza elkes ellen emden emils emmas empor emsig enden endes endet engel engem engen enger enges engst engte enkel enorm enten entre enzym epson erbat erben erbes erbin erbot erbse erbst erbte erden erdet erdig ergab erhob erich erika erker erkor erlag erlen ernst ernte erste erwin erwog erzen erzes erzog esche eseln esels essay essen esser essig essos etage etats ethik ethos etons etwas euere eulen euler eupen eurem euren eurer eures euros euter event ewige exakt excel exile exils expos extra fabel fache fachs facht facto fadem faden fader fades faehr fahle fahne fahre fahrt faire fakir fakts falbe falke falle falls fallt falte falze falzt famos fange fango fangs fangt farbe farce farne farns fasan faser fasle fasse fasst faste fatal fatum faule fault fauna faune fauns faust faxen faxes faxte fazit fecht feder fedre fegen feger fegst fegte fehde fehle fehlt feier feige feile feilt feind feine feire felde felds felge felix felle fells fermi ferne ferse fesch feste fests fette fetts feuer feure fibel ficht ficke ficks fickt fidel fiele fielt fiese figur files filet filme films filmt filze filzt final finde fingt finit finne finte firma first fisch fitte fixem fixen fixer fixes fixte fjord flach flaez flair flash flaue flaum fleck flehe fleht flieg flieh flink flirt floez flogt flohs floht flops flora floss flott fluch fluge flugs fluid fluor flure flurs fluss flute flyer focht foehn fokus folge folgt folie fonds fonts foppe foppt fords foren forma forme formt forsa forst forum fotos fotze fouls foyer frack fraes frage fragt franc frank franz frass freak frech freie freit fremd fress freud freue freut friss frist fritz frohe fromm front frort frost frueh frust fuchs fuder fuege fuegt fuell fuenf fuers fugen fuhre fuhrt fulda funde funke funks funkt furie fusel fusse fusst futur gabel gaben gable gabst gabun gaebe gaebt gaere gaert gaffe gafft gagen galle gamma gange gangs ganze garbe garbo garde garem garen garer gares garne garni garns gasen gases gasse gassi gatte gauda gauls gazen gbyte gebar geben geber gebet gebot gegen gehen gehst geier geige geigt geile geiss geist geize geizt gelbe gelde gelds gelee gelen gelle gellt gelte gemse genau genen genie genom genre genua genug genus georg gerbe gerbt gerda gerds gerne gerte geste getan getto getue ghana gibst gicht giere giert giess gifte gifts gilde ginas ginge gingt ginko giros gizeh glanz glatt glaub gleis gleit glich glied glimm glitt glueh gnade goere golda golds golfs gongs gorki gosse gosst goten gotha gotin gouda goyas grabe grabs grabt grace grade grads grals gramm graph grase grast grate grats graue graut greif greis grell grenz grete griff grill grimm grips grobe groel grogs groll gross grube grubt gruen gruft grund gruss gucke guckt guete guido gulag gummi gunst gurke gurte gurts gurus gusto gutem guten guter gutes haare haars haben habet hacke hackt hades hadre haelt haeme hafen hafer hafte hagel hagen hager hagle hahns haien haies haifa haine hains haiti haken hakst hakte halbe halde halft halle hallo halls hallt halme halms halte halts hamed hanau hande handy hanfs hangs hanne hanoi hanse hapre harem harfe harke harkt harns harre harro harrt harry harte harze hasel hasen hasse hasst haste hatte haube hauch hauen hauer hauff haupt hause haust haute havel haydn hebel heben heber heble hebst hecht hecke hecks heckt hedda hedys heere heers hefen hefte hefts hegel hegen hegst hegte hehle hehlt heide heidi heike heiko heile heilt heime heims heine heino heinz heiss heize heizt helds helen helfe helft helga helle hellt helme helms helot hemde hemds hemme hemmt henne henry herab heran heras herbe herde herds herrn herta hertz herum herzu hesse hetze hetzt heuer heule heult heure heuss heute hexen hexer hexte hiebe hielt hiess hieve hievt hilde hilfe hilfs hilft hinab hinan hindu hinge hingt hinke hinkt hinzu hirne hirns hirse hirte hisse hisst hitze hiwis hoare hobby hobel hoben hoble hobst hochs hocke hockt hoden hoefe hoehe hoere hoert hofes hoffe hofft hohem hohen hoher hohes hohle hohns holde holen holme holms holst holte homer honda honig hopse hopst horch horde horns horst horte horts hosen hotel huber hubes huebe hueft huene huete hufen hugos huhns human humid humor humus hunde hunds hunne hupen hupst hupte huren hurra hurst hurte husar huste husum hutes hydra hymne icons ideal ideen idiot idole idols idyll igele igeln igels igelt ihnen ihrem ihren ihrer ihres ikone iltis image imker imkre immer immun impfe impft indem inder indes index indio indiz indus infam infos ingos innen inner innig insel intel intim intro intus inuit ionen iraks irden irrem irren irrer irres irrig irrst irrte isaac isaak islam ivans jacht jacke jacks jacob jaehe jaete jaffa jagen jagst jagte jahns jahre jahrs jahwe jakob jalta james japan jaule jault javas jeans jedem jeden jeder jedes jeeps jeher jemen jenas jenem jenen jener jenes jesus jette jetzt jobbe jobbt joerg jogas johns joker jolle jones josef joule jubel juble jucke juckt judas juden judos juist julia julis jumbo junge junis juras juror jurte jurys jutta juwel juxen juxes kaaba kabel kable kabul kader kadis kaeme kaemt kaese kaffs kafka kahle kahns kairo kajak kakao kalbs kalif kalis kalks kalte kamel kamen kamin kamms kampf kamst kanal kanne kanon kante kants kanus kappa kappe kappt karat karge karin karla karls karos karre karrt karte kasko kasse kasus kater katia katze kauen kauer kaufe kaufs kauft kaure kaust kaute kbaud kbyte kecke kegel kegle kehle kehre kehrt keife keift keile keils keilt keime keims keimt keine keins kekse kelch kelle kenia kenne kennt kerbe kerbt kerle kerls kerne kerns kerze kesse kette keuch keule khans khmer kicke kickt kiele kiels kiepe kiews kille killt kilos kimme kinds kinne kinns kinos kiosk kioto kippe kippt kirch kiste kitas kitte kitts klaer klage klagt klamm klang klapp klare klaue klaus klaut klebe klebt klees kleid kleie klein klemm kleve klick klima kling klipp klirr kloen klone klont klopf klops kloss klotz klubs kluft kluge knabe knack knall knapp knarr knast knauf knaur kneif knete knick knien knies kniet kniff knips knopf knote knurr koala kobra koche kochs kocht kodex koeln koepf kohle kohls kojen kokon kolik kombi komet komik komma komme kommt kongo konto kopfe kopfs kopie koran korbs korea korns korps korse korso kosak koste kotze kotzt kpdsu krach kraft krake krame krams kramt krank krans kranz krass kratz kraus kraut krebs kreis kreme kreml krems krepp kreta kreuz krieg krimi kripo krise kroch krone kropf kross krude krugs krume krumm kubas kuben kubus kuehe kuehl kuehn kuere kuert kuess kufen kugel kugle kulis kulte kults kunde kunst kupee kupon kuppe kurde kuren kurie kurse kurst kurte kurts kurve kurvt kurze kutte laben labil labor labst labte lache lachs lacht lacke lacks laden lader ladet ladys laedt laege laegt laerm lagen lager lagos lagre lagst lahme lahmt laibe laibs laien lakai laken lalle lallt lamas lamee lamms lampe lande lands lange langt lanka lanze larve lasch lasen laser lasse lasso lasst laste latex latte laube laubs lauch laude lauem lauen lauer laues laufe laufs lauft lauge laugt laune laure lause laust laute lauts laxem laxen laxer laxes lears lease least leben leber lebst lebte lechs lecke lecks leckt leder ledig leere leert legal legen leger legst legte lehms lehne lehnt lehre lehrt leibe leibs leibt leica leide leier leihe leiht leime leimt leine leise leite lemma lende lenin lenke lenkt lenze lepra lerne lernt lesbe lesen leser letal lette letzt leute level liane licht lider lides lidos liebe liebt lieds liefe lieft liege liegt lieht liess liest lifte lifts ligen lilie lille limes limit linde linie linke links linkt linse linus linux lippe lisas liste liszt liter litte litze lloyd lobby loben lobes lobst lobte loche lochs locht locke lockt lodre loese loess loest loete loewe logen logge loggt logik login logis logos logst lohne lohns lohnt loire lokal lords loren losem losen loser loses loste loten lotes lotet lotos lotse lotst lotte lotto louis loyal luchs luden luder ludet ludst luege luegt lugen lugst lugte luken lunge lunte lupen luxus lymph lyrik maare mache macho macht macke maden madig maehe maeht maerz mafia magen mager magie magma magst mahle mahls mahlt mahne mahnt mails mainz major makel makro malen maler malos malst malta malte malus malve mamas mamba manch mango manie manko manna manne manns maori mappe marcs marge maria marie marke markt marne marys maske masse masst match matte mauer maule mault maure mayas mazda mbyte media meere meers mehls mehre mehrt meide meier meile meine meint meise meist mekka melde melke melkt memel menge mengt mensa menue meran merck merke merkt messe messt meter metro meute meyer miami miaue miaut micks midas miefs miene miese miete mieze mikro milan milbe milch milde miliz mimen mimik minen mings minis minus minze misch misse misst miste mitte mixen mixer mixte mobil model modem moden modre modul modus moege moegt moewe mofas mogle mogul mohns mokka molar molch molen momos monat monde monte moore moors moose moped mopps mopse mopst moral morde mords moron morse mosel moser moses mosre moste mosts motel motiv motor motte motto motze motzt muede muehe mueht muell muenz muffe mulde multi mumie mumms munde murks murre murrt musik musse musst muten mutes mutet mutig mutti myrre nabel nacht nackt nadel naehe naehr naeht nagel nagen nager nagle nagst nagte nahem nahen naher nahes nahmt nahst nahte naive namen namur napfs narbe narre narrt nasen nasse nativ natur nazis nebel neben nebst necke neckt neffe neger negev negro nehme nehmt nehru neide neige neigt nelke nenne nennt neons nepal nepps neros nerve nervs nervt nerze nests nette netto netze neuem neuen neuer neues neunt neuss neust nicht nicke nickt niere niese niest niete niger nikon nimmt ninas nippe nippt niste nixen nizza noahs nobel noble noete nokia nomen nonne norme notar noten notiz novum nudel nugat nuten nutte nutze nutzt nylon oasen obama obere obern obers obhut obige oblag oboen obsts ochse ocker odems odium oedem oeden oeder oedes oedst oefen oelen oelig oelst oelte oesen ofens offen oheim ohren ohres oktan oktav olafs olegs olgas olive olymp omega onkel opels opern opfer opfre opium optik orale orbit orden order ordne ordre organ orgel orgie orion orkan orten ortes ortet oscar oskar osten oster otmar otter ottos ovale oxide oxids oxyde oxyds ozean ozons paare paars paart pablo pacht packe packt paffe pafft paket pakte pakts palme panik panne papas pappe pappt papst parat paris parka parke parks parkt parts party passe passt pasta paste patch paten pater patin patze patzt pauke paukt paula pauls pause paust pavia peaks pechs pedal pedro pegel peggy peile peilt pelle pellt pelze penis pepsi perle perlt perus peter petra petze petzt pfade pfads pfahl pfalz pfand pfarr pfaue pfaus pfeil pferd pfiff pflug pfote pfuhl pfund phase photo piano picke pickt piepe piept piezo pille pilot pilze pinie pinne pippi pirat pisas pisse pisst piste pixel pizza plage plagt plane plans plant plato platt platz plots plump pluto pneus poche pocht pokal poker pokre polar polen polig polin polis polit polka polle polyp pomps ponys pools popen popos poren porno porti porto ports posen posse potis power prado prags prall preis press pries prima prime prinz probe probt profi prosa prost proxy pruef prunk psalm pudel puder pudre puett puffs pulle pulli pulte pults pumas pumpe pumps pumpt punks punkt puppe puree purem puren purer pures pushe pusht puste puten puter putin putze putzt qualm quant quark quart quarz quasi queen quell quere quill quirl quitt quota quote rabat raben rache radar radau rades radio radle radon raete raffe rafft ragen ragst ragte rahms raine rains ralfs ralph ramme rammt rampe rande rands rangs rangt ranke rankt rapid rappe rarem raren rarer rares rarst rasch rasen rasse raste raten rates ratet ratio ratte raube raubs raubt rauch raudi rauem rauen rauer raues raufe rauft raume raums raune raunt raupe raust raute reale realo reben rebus reche recht recke reckt reden redet reell regal regel regem regen reger reges regie regle regne regst regte rehen reibe reibt reich reife reifs reift reihe reiht reime reims reimt reine reise reiss reist reite reize reizt relax remis renne rennt rente reset reste rests rette revue rhein rhoen rhone richt ricke riebe riebt riefe rieft riege riese riete riffe rigid rille rinde rinds ringe rings ringt rinne rinnt rippe risse risst riten ritte ritts ritus ritze ritzt robbe robbt roben robin rocht rocks roden rodeo rodet rodle roete roger rohem rohen roher rohes rohre rohrs rolex rolfs rolle rolli rollt roman rondo rosen rosig roste rotem roten roter rotes rotor rotte rotze rotzt route rowdy rubel rubin rucks rudel ruder rudis rudre ruebe rueck ruege ruegt ruehe rufen rufer rufes rufst rugby ruhen ruhig ruhms ruhst ruhte ruine ruins rumba rumor rumpf runde runen rupfe rupft rupie russe ruten saals sache sacht sacke sacks sackt sadat saeen saege saegt saehe saele saest saete saeue safes safte safts sagen sagst sagte sahen sahne sahnt sahst saite salat salbe salbt saldo salon salto salut salve salze salzt samba samen samts sande sands sanft sangt sankt sannt santa sanyo sargs sasst satan satin satte satyr satze sauce saudi sauen sauer saufe sauft sauge saugt sauls saums sauna saure sause saust saute scann schad schaf schah schal scham schar schau scher scheu schis schob schon schor schub schuf schuh schul schur sechs seele segel segen segle segne sehen seher sehne sehnt seide seien seife seift seiko seile seils seilt seime seims seine seins seist seite sekte sekts selbe selig semit senat sende senfs senge sengt senil senke senkt sense seoul sepps serbe seren serie serum sesam setup setze setzt sexes sexte sexus shell shops shows sicht siebe siebs siebt siech siede siege siegs siegt siehe sieht siele siels sigis sigma silbe silke silos simon simse sinai singe singt sinke sinkt sinne sinns sinnt sinus sippe sirup sitte sitze sitzt skala skalp skats skier slawe slips slots slums smart smogs snack snobs socke sodas sodom sofas sofft sofia softe sogar sogen soges sogst sohle sohne sohns solar solch solde solds solei solle sollt solon solos somit sonde songs sonja sonne sonnt sonor sonst sonys sooft sorbe sorge sorgt sorte sosse sound sowie spaeh spaet spalt spann spans spant spare spart spass spatz speck speer speie speit sperr spezi spiel spien spiet spike spind spins spion spitz spore sporn sport spots spott spree spreu sprit spuel spuer spuke spuks spukt spule spult spurt spute staat stabs stach stack stadl stadt stahl stakt stall stamm stand stank starb stare stark starr stars start stasi statt staub staue staus staut steak stech steck stege stegs stehe steht steif steig steil stein stell stemm stern stete stets steve stich stieg stiel stier stift stile still stils stimm stirb stirn stock stoer stoff stola stolz stopp story stoss straf streb streu stroh strom stube stuck stufe stuft stuhl stumm stunk stunt sture sturm sturz stuss stute suche sucht sudan sudle suess suite sulze sulzt summa summe summt sumpf super suppe surfe surft surre surrt suses sushi svens swing syrer szene tabak tabus tadel tadle taete tafel tafle tafts tagen tages tagst tagte taiga takel takle takte takts talar taler tales talgs talks talon tands tange tango tangs tanja tanke tanks tankt tanne tante tanze tanzt tapet tapir tappe tappt tapse tapst tarif tarne tarnt tasse taste tatar taten tatet tatst tatze taube tauch tauen taufe tauft tauge taugt taust taute taxen taxis tbyte teams teddy teere teers teert tegel teich teige teigs teile teils teilt teint telex tempo tenne tenor terme terms teste tests teuer teure texas texel texte texts theke thema theos these theta thors thron tiara tibet ticke ticks tickt tiefe tiefs tiere tiers tiger tikis tilde tilge tilgt tinas tinte tippe tipps tippt tirol tisch titan titel title titos toast toben tobst tobte todes toene toent toete tofus togos tokio tolle tollt tonen tones tonne tools topas topfs toren torfs torso torte torus tosen toste total totem toten toter totes totos trabe trabt traeg trafo traft trage tragt trakt tramp trane trank trans traue traum traut treff treib trend trenn trete treue trias trick trieb trier triff trink trios trips trist tritt trogs trogt troja troll tropf tross trost trott trotz trueb trugt truhe trunk trupp tuben tubus tuchs tuell tuend tuere tuete tuffe tuffs tukan tulpe tumor tunis tunke tunkt tunte tupel tupfe tupft turbo turin turme turms turne turnt tusch tuten tutet tutor tutus tweed typen typus udssr uebel ueben ueber ueble uebst uebte ufern ufers uhren ulken ulkig ulkst ulkte ullas ulmen ultra umbau umgab umher umhin umkam umsah umtue umtun umtut umweg umzog umzug unart unbar unfug ungar ungut union unken unkst unkte unmut unrat unruh unser unsre untat unten unter unzen urahn uralt urans urban urige urins urnen users vagem vagen vager vages vamps vasen vater vatis velin venen venus verbs verdi versa verse vetos video viehs viele viert vikar villa viola viper viren virus vista visum vital vlies vogel vogts vokal volke volks volle volvo vorab voran vorig vorne votum vulva waage waben wache wachs wacht waden wadis waege waegt waere waerm waert waffe wagen wagon wagst wagte wahns wahre waise walde walen wales walle walls wallt walte walze walzt wange wanke wankt wanne wanst wanze warbt waren warft warme warne warnt warst warte warts warum warze wasch waten watet watte watts weben weber webst webte wecke weckt wedel weder wedle wegen weges wehen wehre wehrt wehst wehte weibe weich weide weihe weiht weile weilt weine weins weint weise weiss weist weite welch welke welkt welle wellt welpe wende wenig werbe werbt werde werfe werft werke werks werkt werte werts wesen weser wespe weste wette wetze wetzt wiche wichs wicht wicke wider widme widre wiege wiegt wiese wieso wiest wikis wilde wilds wille willi willy winde winds winke winks winkt wippe wippt wirbt wirds wirft wirke wirkt wirre wirrt wirst wirte wirts wisch wisse wisst witwe witze wobei woche wodka woege wogen wogst woher wohin wohle wohls wohne wohnt wolfs wolga wolke wolle wollt womit wonne woran worin worms worte worts worum wotan wovon wovor wrack wrang wuchs wucht wuehl wuest wuete wulst wunde wurde wurfs wurme wurms wurmt wurst wusch wusel wusle wusts xenix xerox yacht yahoo zaehe zaehl zaehm zahle zahlt zahme zahns zaire zange zanke zankt zapfe zapft zaren zarin zarte zaume zaums zauns zebra zeche zecke zehen zehnt zehre zehrt zeige zeigt zeile zelle zelte zenit zerre zerrt zeter zetre zeuge zeugs zeugt zicke ziege ziehe zieht ziele ziels zielt zieme ziemt ziere ziert zille zimts zinke zinks zinne zinns zinse zions zirka zirpe zirpt zisch zitat zitze zivil zobel zoege zofen zoffs zogen zogst zolle zolls zollt zonen zoome zoomt zopfs zorns zorro zoten zotig zuber zucht zucke zuckt zudem zueck zuege zuend zugab zuges zugig zumal zunft zunge zupfe zupft zuruf zusah zutat zutun zuvor zuzog zuzug zwack zwang zweck zweig zweit zwerg zwick zwing zwirn zwist zyste'.split(' '));
+for (const w of LOESUNG) ERLAUBT.add(w);
+const LOES_SET = new Set(LOESUNG);
+
+// ====== Designs ======
+const THEMES = {
+  scrabble:{name:'Buchstabenbrett',sub:'Standard',tc:'#14485a',v:{}},
+  dark:{name:'Klassisch dunkel',tc:'#121213',v:{'--bg':'#121213','--text':'#fff','--muted':'#9a9aa0','--tile-r':'4px','--tile-sh':'none','--tile-empty-bg':'transparent','--tile-empty-bc':'#3a3a3c','--typed-bg':'transparent','--typed-fg':'#fff','--typed-bc':'#818384','--c-bg':'#3f7a3a','--p-bg':'#c9a227','--p-fg':'#121213','--x-bg':'#3a3a3c','--key-bg':'#2b2b2e','--key-fg':'#fff','--key-sh':'none','--kc-bg':'#3f7a3a','--kp-bg':'#c9a227','--kp-fg':'#121213','--kx-bg':'#1b1b1d','--kx-fg':'#8a8a90','--seg-bg':'#1e1e20','--seg-on-bg':'#3a3a3c','--seg-on-fg':'#fff','--btn-bg':'#3f7a3a','--btn-fg':'#fff','--btn-sh':'none','--ghost-bd':'1.5px solid #6e6e73','--card-bg':'#1b1b1d','--card-bd':'1px solid #2e2e31','--ok':'#8fd18a','--font':"'Inter',system-ui,sans-serif",'--tfont':"'Inter',system-ui,sans-serif"}},
+  light:{name:'Hell und clean',tc:'#fafaf7',v:{'--bg':'#fafaf7','--text':'#1a1a1a','--muted':'#5f6368','--tile-r':'8px','--tile-sh':'none','--tile-empty-bg':'#fff','--tile-empty-bc':'#d3d6da','--typed-bg':'#fff','--typed-fg':'#1a1a1a','--typed-bc':'#1a1a1a','--c-bg':'#2f6fb5','--p-bg':'#e8873a','--p-fg':'#1a1a1a','--x-bg':'#6b6f72','--key-bg':'#e3e5e8','--key-fg':'#1a1a1a','--key-r':'8px','--key-sh':'none','--kc-bg':'#2f6fb5','--kp-bg':'#e8873a','--kp-fg':'#1a1a1a','--kx-bg':'#c4c7ca','--kx-fg':'#454849','--seg-bg':'#ecece6','--seg-r':'12px','--seg-on-bg':'#fff','--seg-on-fg':'#1a1a1a','--btn-bg':'#1a1a1a','--btn-fg':'#fff','--btn-r':'12px','--btn-sh':'none','--ghost-bd':'1.5px solid #8a8d90','--card-bg':'#fff','--card-bd':'1px solid #e3e5e8','--ok':'#2f6fb5','--font':"'DM Sans',system-ui,sans-serif",'--tfont':"'Fraunces',Georgia,serif"}},
+  holz:{name:'Retro',tc:'#1f3b2d',v:{'--bg':'#1f3b2d','--text':'#f6ecd9','--muted':'#b9c9b8','--tile-r':'6px','--tile-empty-bg':'#2a4a39','--tile-empty-bc':'#193024','--typed-bg':'#e8c98f','--typed-fg':'#3a2410','--typed-bc':'#c9a56a','--c-bg':'#7fb069','--c-fg':'#10260c','--p-bg':'#e07a3f','--p-fg':'#1f0f05','--x-bg':'#5b4636','--x-fg':'#f2e3c9','--key-bg':'#e8c98f','--key-fg':'#3a2410','--key-r':'8px','--key-sh':'0 3px 0 #a07a3f','--kc-bg':'#7fb069','--kc-fg':'#10260c','--kp-bg':'#e07a3f','--kp-fg':'#1f0f05','--kx-bg':'#2a4a39','--kx-fg':'#b9c9b8','--seg-bg':'#2a4a39','--seg-on-bg':'#e8c98f','--seg-on-fg':'#3a2410','--btn-bg':'#e8c98f','--btn-fg':'#3a2410','--btn-r':'10px','--btn-sh':'0 3px 0 #a07a3f','--ghost-bd':'1.5px solid #8fa893','--card-bg':'#2a4a39','--card-bd':'1px solid #3a5e4a','--ok':'#bfe3a8','--font':"'Bitter',Georgia,serif",'--tfont':"'Bitter',Georgia,serif"}}
+};
+function applyTheme(){
+  const th = THEMES[S.theme] || THEMES.scrabble, st = document.documentElement.style;
+  for (const k of Object.keys(THEMES.dark.v).concat(Object.keys(THEMES.light.v), Object.keys(THEMES.holz.v))) st.removeProperty(k);
+  for (const [k,v] of Object.entries(th.v)) st.setProperty(k,v);
+  document.querySelector('meta[name=theme-color]').content = th.tc;
+}
+
+// ====== Speicher ======
+const LS = 'worte.v1';
+function rid(n){ const a=new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join(''); }
+let S;
+function load(){
+  let o = {}; try { o = JSON.parse(localStorage.getItem(LS) || '{}'); } catch(e){}
+  return Object.assign({pid:rid(20), name:'', theme:'scrabble', mode:0, people:{}, alias:{}, cmpOff:{}, chal:{}, daily:{}, hist:[], game:null, queue:[], dailyCmp:{}, last:0}, o);
+}
+function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e){} }
+
+// ====== Hilfsfunktionen ======
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = w => w.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+const fmt1 = n => (Math.round(n*10)/10).toFixed(1).replace('.',',');
+function today(d=new Date()){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dayNum(s){ const [y,m,d]=s.split('-').map(Number); return Math.round(Date.UTC(y,m-1,d)/86400000); }
+function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+let _order; function dailyOrder(){ if(_order) return _order; const a=LOESUNG.slice(), r=mulberry(DAILY_SEED); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return _order=a; }
+function dailyWord(date){ const o=dailyOrder(), n=o.length; return o[(((dayNum(date)-dayNum(DAILY_START))%n)+n)%n]; }
+function evaluate(g, w){ const r=Array(5).fill('x'), left={}; for(let i=0;i<5;i++){ if(g[i]===w[i]) r[i]='c'; else left[w[i]]=(left[w[i]]||0)+1; } for(let i=0;i<5;i++){ if(r[i]!=='c' && left[g[i]]>0){ r[i]='p'; left[g[i]]--; } } return r.join(''); }
+const ICON = {
+  back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5h0a1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>',
+  edit:'<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>',
+  close:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(180deg)"><path d="M15 5l-7 7 7 7"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12l5 5L20 7"/></svg>'
+};
+let toastT; function toast(m){ const d=document.createElement('div'); d.className='toast'; d.textContent=m; document.body.appendChild(d); clearTimeout(toastT); setTimeout(()=>d.remove(),1800); }
+const hdr = (left, title, right) => `<div class="hdr">${left||'<div class="sp"></div>'}<h1>${title}</h1>${right||'<div class="sp"></div>'}</div>`;
+const backBtn = (act='back') => `<button class="ib" data-a="${act}" aria-label="Zurück">${ICON.back}</button>`;
+const logo = (size) => { const st='tpctc', w='WORTE'; return `<div class="logo">${[...w].map((c,i)=>`<div class="t ${st[i]==='t'?'typed':st[i]}" ${size?`style="width:${size}px"`:''}>${c}</div>`).join('')}</div>`; };
+const seg = (items, idx, act) => `<div class="seg">${items.map((t,i)=>`<button class="${i===idx?'on':''}" data-a="${act}" data-i="${i}">${t}</button>`).join('')}</div>`;
+
+// ====== Personen, Namen ======
+function personName(pid){
+  if (S.alias[pid]) return S.alias[pid];
+  const base = (S.people[pid] && S.people[pid].name) || 'Unbekannt';
+  const same = Object.keys(S.people).filter(p => !S.alias[p] && ((S.people[p].name)||'Unbekannt') === base).sort((a,b)=>(S.people[a].first||0)-(S.people[b].first||0));
+  const k = same.indexOf(pid);
+  return k > 0 ? `${base} (${k+1})` : base;
+}
+function addPerson(pid, name){ if(!pid || pid===S.pid) return; if(!S.people[pid]) S.people[pid]={name:name||'',first:Date.now()}; else if(name) S.people[pid].name=name; }
+
+// ====== Statistik ======
+function agg(list){ const n=list.length, solved=list.filter(x=>x.solved).length, total=list.reduce((a,x)=>a+x.attempts,0); return {n, solved, total, avg:n?total/n:0}; }
+function dailyList(){ return Object.entries(S.daily).filter(([d,v])=>v.done).sort().map(([d,v])=>({date:d, attempts:v.attempts, solved:v.solved})); }
+function streaks(){
+  const l = dailyList(); let best=0, run=0, prev=null;
+  for (const x of l){ if(x.solved){ run = (prev!==null && dayNum(x.date)-prev===1) ? run+1 : 1; best=Math.max(best,run); prev=dayNum(x.date); } else { run=0; prev=null; } }
+  // aktuelle Serie: endet heute oder gestern
+  let cur=0; const t=dayNum(today()); const byDate={}; l.forEach(x=>byDate[x.date]=x);
+  let d=t; if (!byDate[today()]) d=t-1; 
+  while(true){ const key=today(new Date((d)*86400000+12*3600000)); const e = byDate[key]; if(e && e.solved){ cur++; d--; } else break; if(cur>5000) break; }
+  return {best, cur};
+}
+function personData(pid){
+  const duels=[], puz={me:[],they:[]}, daily=[], last=[];
+  for (const c of Object.values(S.chal)){
+    if (c.role==='sent'){
+      const r=(c.results||[]).find(x=>x.pid===pid); if(!r) continue;
+      if (c.kind==='duel' && c.my){ duels.push({me:c.my, they:r, word:c.word, who:'Von dir', t:c.t}); }
+      if (c.kind==='puzzle') puz.they.push(r);
+    } else if (c.role==='recv' && c.spid===pid && c.my){
+      if (c.kind==='duel' && c.sres) duels.push({me:c.my, they:c.sres, word:c.word, who:'Von '+personName(pid), t:c.t});
+      if (c.kind==='puzzle') puz.me.push(c.my);
+    }
+  }
+  const dc = S.dailyCmp[pid] && S.dailyCmp[pid].days || {};
+  for (const [d,v] of Object.entries(S.daily)) if (v.done && dc[d]) daily.push({me:{attempts:v.attempts,solved:v.solved}, they:dc[d], date:d});
+  duels.sort((a,b)=>b.t-a.t);
+  return {duels, puz, daily};
+}
+function allPeople(){ return Object.keys(S.people).filter(p=>p!==S.pid).sort((a,b)=>personName(a).localeCompare(personName(b),'de')); }
+
+// ====== Server ======
+async function post(body){
+  if (!API_URL) return null;
+  const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(body)});
+  if (!r.ok) throw new Error('http '+r.status);
+  return r.json();
+}
+const meObj = () => ({pid:S.pid, name:S.name||'Spieler'});
+function queueAdd(item){ S.queue.push(item); save(); }
+let syncing=false;
+async function syncAll(quiet){
+  if (!API_URL || syncing) return false; syncing=true; let okAll=true;
+  try {
+    // 1) offene Meldungen senden
+    while (S.queue.length){
+      const it=S.queue[0]; const res = await post(Object.assign({me:meObj()}, it));
+      if (!res || res.error) { okAll=false; break; }
+      S.queue.shift(); save();
+    }
+    // 2) Abfragen
+    const cids = Object.values(S.chal).filter(c=> !c.gone && (c.role==='sent' ? (Date.now()-c.t) < 120*864e5 : (c.my && c.kind==='duel' && !c.sres))).map(c=>c.cid);
+    const pids = allPeople().filter(p=>!S.cmpOff[p]);
+    const dates = dailyList().slice(-80).map(x=>x.date);
+    const cch = []; for(let i=0;i<cids.length;i+=25) cch.push(cids.slice(i,i+25)); if(!cch.length) cch.push([]);
+    const pch = []; for(let i=0;i<pids.length;i+=15) pch.push(pids.slice(i,i+15)); if(!pch.length) pch.push([]);
+    const n = Math.max(cch.length, pch.length);
+    for (let i=0;i<n;i++){
+      const res = await post({me:meObj(), query:{cids:cch[i]||[], pids:pch[i]||[], dates: (pch[i]&&pch[i].length)?dates:[]}});
+      if (!res || res.error) { okAll=false; break; }
+      mergeSync(res);
+    }
+    S.last=Date.now(); save();
+  } catch(e){ okAll=false; }
+  syncing=false;
+  if(!quiet) toast(okAll?'Aktualisiert':'Keine Verbindung zum Server');
+  return okAll;
+}
+function mergeSync(res){
+  for (const [cid,e] of Object.entries(res.challenges||{})){
+    const c=S.chal[cid]; if(!c) continue;
+    if (e===null){ c.gone=true; continue; }
+    if (e.sres!==undefined) c.sres=e.sres;
+    if (c.role==='sent' && e.results){ c.results=e.results; e.results.forEach(r=>addPerson(r.pid,r.name)); }
+    if (c.role==='recv') addPerson(c.spid, e.sname||c.sname);
+  }
+  for (const [pid,o] of Object.entries(res.daily||{})){ addPerson(pid,o.name); S.dailyCmp[pid]=o; }
+}
+
+// ====== Links ======
+function b64e(o){ const b=new TextEncoder().encode(JSON.stringify(o)); let s=''; b.forEach(x=>s+=String.fromCharCode(x)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function b64d(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; const bin=atob(s), b=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) b[i]=bin.charCodeAt(i); return JSON.parse(new TextDecoder().decode(b)); }
+function wshift(word,cid,dir){ return [...word].map((ch,i)=>{ const k=cid.charCodeAt(i%cid.length)%26; return String.fromCharCode(97+((ch.charCodeAt(0)-97+dir*k+26*50)%26)); }).join(''); }
+function makeLink(c){ const o={c:c.cid,k:c.kind==='duel'?'d':'p',w:wshift(c.word,c.cid,1),n:S.name,p:S.pid}; return location.origin+location.pathname+'#c='+b64e(o); }
+function parseLink(){
+  const m=location.hash.match(/^#c=([\w-]+)$/); if(!m) return null;
+  try { const o=b64d(m[1]); if(!o.c||!o.w||!o.p) return null; return {cid:String(o.c), kind:o.k==='d'?'duel':'puzzle', word:wshift(String(o.w),String(o.c),-1), sname:String(o.n||''), spid:String(o.p)}; } catch(e){ return null; }
+}
+
+// ====== Spiel ======
+let V = {view:'start', tab:0, rtab:0, person:null, cur:'', shake:false, end:null, link:'', pick:null, own:'', tabRes:0, inc:null, aliasEdit:false, revealRow:-1};
+const g = () => S.game;
+function newGame(mode, word, extra){ S.game = Object.assign({mode, word, guesses:[], done:false}, extra||{}); V.cur=''; save(); }
+function startEndless(){
+  const recent = new Set(S.hist.slice(0,300).map(h=>h.word)); let pool=LOESUNG.filter(w=>!recent.has(w)); if(pool.length<50) pool=LOESUNG;
+  newGame('endless', pool[Math.floor(Math.random()*pool.length)]); V.view='game'; render();
+}
+function startDaily(){
+  const d=today(), e=S.daily[d];
+  if (e && e.done){ S.game={mode:'daily',word:dailyWord(d),guesses:e.guesses,done:true,date:d}; V.view='game'; V.end=V.end; render(); setTimeout(()=>{V.end='daily'; render();},50); return; }
+  if (e) S.game={mode:'daily',word:dailyWord(d),guesses:e.guesses,done:false,date:d}; else newGame('daily', dailyWord(d), {date:d});
+  V.cur=''; V.view='game'; render();
+}
+function submit(){
+  const G=g(); if(!G||G.done) return; const w=V.cur;
+  if (w.length<5){ shakeRow('Zu kurz'); return; }
+  if (!ERLAUBT.has(w)){ shakeRow('Nicht in der Wortliste'); return; }
+  G.guesses.push(w); V.cur=''; V.revealRow=G.guesses.length-1;
+  const solved = w===G.word, over = solved || G.guesses.length>=6;
+  if (over){ G.done=true; G.solved=solved; G.attempts = solved?G.guesses.length:6; finishGame(); }
+  if (G.mode==='daily') S.daily[G.date]={guesses:G.guesses.slice(), done:G.done, solved:!!G.solved, attempts:G.attempts};
+  save(); render();
+  if (over){ setTimeout(()=>{ V.end = G.mode; render(); }, 1700); }
+}
+function finishGame(){
+  const G=g(); const e={word:G.word, attempts:G.attempts, solved:G.solved, ts:Date.now(), mode:G.mode};
+  S.hist=[e].concat(S.hist.filter(h=>!(h.word===G.word&&h.mode===G.mode&&G.mode!=='endless'))).slice(0,80);
+  if (G.mode==='daily'){ queueAdd({daily:{date:G.date, attempts:G.attempts, solved:G.solved}}); }
+  if (G.mode==='chal'){
+    const c=S.chal[G.cid]; if(c){ c.my={attempts:G.attempts, solved:G.solved, guesses:G.guesses.slice()}; }
+    queueAdd({result:{cid:G.cid, attempts:G.attempts, solved:G.solved}});
+  }
+  save(); syncAll(true).then(()=>{ if(V.end && V.view==='game') render(); });
+}
+function shakeRow(m){ toast(m); V.shake=true; render(); setTimeout(()=>{V.shake=false;},420); }
+function key(k){
+  const G=g(); if(!G||G.done||V.view!=='game'||V.end) return;
+  if (k==='enter') return submit();
+  if (k==='back'){ V.cur=V.cur.slice(0,-1); return render(); }
+  if (/^[a-z]$/.test(k) && V.cur.length<5){ V.cur+=k; render(); }
+}
+
+// ====== Ansichten ======
+function boardHTML(G){
+  let h='<div class="board">';
+  for (let r=0;r<6;r++){
+    const guess=G.guesses[r]; const isCur = r===G.guesses.length && !G.done;
+    const rowCls = 'row'+(isCur&&V.shake?' shake':'');
+    h+=`<div class="${rowCls}">`;
+    for (let i=0;i<5;i++){
+      let ch='', cls='t';
+      if (guess){ const st=evaluate(guess,G.word); ch=guess[i]; cls+=' '+st[i]; if (r===V.revealRow) cls+=' rev'; }
+      else if (isCur && V.cur[i]){ ch=V.cur[i]; cls+=' typed'; }
+      h+=`<div class="${cls}" ${guess&&r===V.revealRow?`style="animation-delay:${i*0.28}s"`:''}>${ch}</div>`;
+    }
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+function kbHTML(G){
+  const st={}; G.guesses.forEach(w=>{ const e=evaluate(w,G.word); [...w].forEach((c,i)=>{ const v=e[i], o=st[c]; if(v==='c'||(v==='p'&&o!=='c')||(!o)) st[c]=(o==='c')?'c':v; }); });
+  const rows=['qwertzuiop','asdfghjkl','#yxcvbnm$'];
+  return '<div class="kb">'+rows.map(r=>'<div class="kr">'+[...r].map(c=>c==='#'?'<button class="k w" data-a="key" data-k="enter" aria-label="Eingabe">↵</button>':c==='$'?'<button class="k w" data-a="key" data-k="back" aria-label="Löschen">⌫</button>':`<button class="k ${st[c]||''}" data-a="key" data-k="${c}">${c}</button>`).join('')+'</div>').join('')+'</div>';
+}
+function emojiShare(G){ return G.guesses.map(w=>[...evaluate(w,G.word)].map(s=>s==='c'?'🟩':s==='p'?'🟨':'⬛').join('')).join('\n'); }
+function viewStart(){
+  const sIdx=S.mode;
+  return `${hdr('', '', `<button class="ib" data-a="go" data-v="settings" aria-label="Einstellungen">${ICON.gear}</button>`)}
+  <div style="margin-top:24px;display:flex;flex-direction:column;align-items:center">${logo()}<p class="muted" style="margin:14px 0 0;font-size:15px">in sechs Versuchen raten</p></div>
+  <div style="margin-top:40px;font-size:14px;font-weight:700;margin-bottom:8px">Modus</div>
+  ${seg(['Endlos','Tageswort'],sIdx,'mode')}
+  <div class="muted sm" style="margin-top:8px;min-height:36px">${sIdx?dailyInfo():'Zufälliges Wort, beliebig oft.'}</div>
+  <div style="margin-top:16px"><button class="btn" data-a="play">Spielen</button></div>
+  <div class="rowb" style="display:flex;gap:12px;margin-top:12px"><button class="btn ghost" data-a="go" data-v="challenge">Herausfordern</button><button class="btn ghost" data-a="go" data-v="results">Ergebnisse</button></div>
+  ${API_URL?'':'<p class="muted sm c" style="margin-top:24px">Ergebnis-Server nicht eingerichtet: Herausforderungen und Vergleiche brauchen ihn.</p>'}`;
+}
+function dailyInfo(){ const e=S.daily[today()]; if(e&&e.done) return e.solved?`Heute gelöst in ${e.attempts} Versuchen.`:'Heute nicht gelöst.'; if(e) return 'Angefangen, mach weiter.'; return 'Ein Wort pro Tag, für alle gleich.'; }
+function viewGame(){
+  const G=g(); if(!G){ V.view='start'; return viewStart(); }
+  const title = G.mode==='daily'?'Tageswort':G.mode==='chal'?'Herausforderung':'Endlos';
+  return `${hdr(backBtn('home'), title)}
+  <div style="margin-top:12px">${boardHTML(G)}</div>${kbHTML(G)}${V.end?endHTML(G):''}`;
+}
+function miniGrid(G){ return `<div class="mini">${G.guesses.map(w=>[...evaluate(w,G.word)].map(s=>`<div class="t ${s}"></div>`).join('')).join('')}</div>`; }
+function endHTML(G){
+  const ok=G.solved, wordRow=`<div class="row" style="width:min(100%,300px);margin:0 auto">${[...G.word].map((c,i)=>`<div class="t ${ok?'c':'x'}" style="font-size:26px">${c}</div>`).join('')}</div>`;
+  let body='';
+  const head=`<div class="c muted" style="font-size:14px;font-weight:600">${G.mode==='chal'?'Herausforderung von '+esc(chalSender(G.cid)):G.mode==='daily'?'Tageswort '+G.date.split('-').reverse().join('.'):'Endlos'}</div><div class="c" style="font-size:36px;font-weight:800">${ok?'Geschafft!':'Leider nicht'}</div>${wordRow}<div class="c" style="font-size:18px;font-weight:600">${ok?`in ${G.attempts} von 6 Versuchen`:'nicht gelöst in 6 Versuchen'}</div>`;
+  if (G.mode==='chal'){
+    const c=S.chal[G.cid]||{};
+    let cmp='';
+    if (c.kind==='duel'){ cmp = c.sres ? `${esc(c.sname)}: ${c.sres.solved?c.sres.attempts+' Versuche':'nicht gelöst'} · du: ${G.solved?G.attempts:'nicht gelöst'}` : (API_URL?'Vergleich wird geladen …':''); }
+    body=`${cmp?`<div class="c muted sm">${cmp}</div>`:''}${miniGrid(G)}<div class="c sm" style="color:var(--ok);display:flex;align-items:center;justify-content:center;gap:6px">${API_URL?(S.queue.some(q=>q.result)?'Ergebnis wird gesendet …':ICON.ok+'Ergebnis an '+esc(c.sname)+' gesendet'):''}</div>
+    <button class="btn" data-a="back-challenge">${esc(c.sname)} zurück herausfordern</button><button class="btn ghost" data-a="home">Neues Wort spielen</button>`;
+  } else if (G.mode==='daily'){
+    const st=streaks();
+    body=`${miniGrid(G)}<div class="c muted sm">Serie: ${st.cur} · längste: ${st.best}</div><button class="btn" data-a="share">Ergebnis teilen</button><button class="btn ghost" data-a="go" data-v="results">Statistik und Vergleiche</button><button class="btn ghost" data-a="home">Menü</button>`;
+  } else {
+    body=`${miniGrid(G)}<button class="btn" data-a="next">Nächstes Wort</button><button class="btn ghost" data-a="duel-now">Damit herausfordern</button><button class="btn ghost" data-a="home">Menü</button>`;
+  }
+  return `<div class="end"><div class="pn">${head}${body}</div></div>`;
+}
+function chalSender(cid){ const c=S.chal[cid]; return c? (S.alias[c.spid]||c.sname||'jemand') : 'jemand'; }
+
+function viewSettings(){
+  const th=Object.entries(THEMES).map(([k,t])=>{ const sel=S.theme===k; return `<button data-a="theme" data-k="${k}" style="border-radius:12px;border:${sel?'2px solid var(--ok)':'var(--card-bd)'};background:var(--card-bg);padding:10px;text-align:left;color:var(--text);min-height:64px"><div style="font-weight:700;font-size:14px;display:flex;justify-content:space-between">${t.name}${sel?ICON.ok:''}</div>${t.sub?`<div class="muted" style="font-size:12px">${t.sub}</div>`:''}</button>`; }).join('');
+  return `${hdr(backBtn(),'Einstellungen')}
+  <label for="nm" style="margin-top:18px;font-size:16px;font-weight:800">Dein Name</label>
+  <input id="nm" class="txt" maxlength="24" value="${esc(S.name)}" style="margin-top:8px" autocomplete="off">
+  <div class="muted sm" style="margin-top:6px">Sehen andere, wenn du sie herausforderst.</div>
+  <div style="margin-top:22px;font-size:16px;font-weight:800">Design</div><div class="muted sm" style="margin:2px 0 10px">Wähle den Look, der dir gefällt. Gilt für dieses Gerät.</div>
+  <div class="grid2">${th}</div>
+  <button class="li" data-a="go" data-v="guide" style="margin-top:22px;border:var(--card-bd);border-radius:12px;padding:0 14px;min-height:52px"><b>Anleitung</b>${ICON.chev}</button>
+  <h2 class="s">Sicherung</h2>
+  <div class="muted sm">Dein Gerät merkt sich dich per Zufalls-Kennung. Mit der Sicherung ziehst du auf ein anderes Gerät um, ohne als neue Person zu zählen.</div>
+  <div style="display:flex;gap:10px;margin-top:10px"><button class="btn ghost sm" data-a="export">Kopieren</button><button class="btn ghost sm" data-a="import-toggle">Einfügen</button></div>
+  ${V.imp?`<textarea id="imp" class="txt" style="margin-top:10px" placeholder="Sicherung hier einfügen"></textarea><button class="btn sm" style="margin-top:10px;flex:none;width:100%" data-a="import">Wiederherstellen</button>`:''}`;
+}
+function viewGuide(){
+  const sec=(t,rows)=>`<h3>${t}</h3><div class="ref">${rows.map(([k,v])=>`<div><b>${k}</b><span style="flex:1">${v}</span></div>`).join('')}</div>`;
+  return `${hdr(backBtn(),'Anleitung')}<div class="guide" style="display:flex;flex-direction:column"><p class="muted" style="font-size:14px;line-height:1.45;margin:18px 0 0">Nachschlagewerk: was wo erlaubt ist und was du erwarten kannst.</p>
+  ${sec('Spiel',[['Ziel','Ein Wort mit 5 Buchstaben in 6 Versuchen erraten.'],['Modi','Endlos: zufälliges Wort, beliebig oft. Tageswort: ein Wort pro Tag für alle.'],['Farben','Grün: richtiger Platz. Gelb: im Wort, falscher Platz. Grau: nicht im Wort.']])}
+  ${sec('Schreibweise',[['Umlaute','ä, ö, ü werden als ae, oe, ue getippt.'],['Eszett','ß wird als ss getippt.'],['Länge','Gezählt wird so geschrieben: KAESE hat 5 Buchstaben, BAEREN hat 6 und kommt nicht vor.'],['Groß/klein','Spielt keine Rolle.']])}
+  ${sec('Lösungswörter',[['Nomen','Ja, in der Grundform, einige Mehrzahlformen.'],['Verben','Ja, Grundformen und häufige Formen.'],['Adjektive','Ja'],['Adverbien','Ja, nur eine kleine Auswahl.'],['Pronomen, Präpositionen, Artikel','Nein'],['Zahlwörter','Nein'],['Namen, Abkürzungen','Nein'],['Fremdwörter','Nur im Alltag geläufige, keine Fachbegriffe.']])}
+  ${sec('Eingaben (Raten)',[['Erlaubt','Alle Wörter der Wörterliste, auch gebeugte Formen, Pronomen, Präpositionen, Artikel und Zahlwörter.'],['Nicht erlaubt','Namen, Abkürzungen und Wörter, die nicht in der Liste stehen.'],['Ungültig','Das Wort wird abgelehnt und kostet keinen Versuch.']])}
+  ${sec('Wörterlisten',[['Lösungen',`Etwa ${Math.round(LOESUNG.length/100)*100} Wörter. Daraus wird das gesuchte Wort gezogen.`],['Eingaben',`Etwa ${Math.round(ERLAUBT.size/100)*100} Wörter. Die Lösungen sind darin enthalten.`]])}
+  ${sec('Herausforderung',[['Link','Das Wort steckt im Link. Es gibt kein Konto und keine Anmeldung.'],['Ergebnis','Kommt nach dem Spiel automatisch zurück zu dir.'],['Name','Jeder gibt seinen Namen einmal selbst ein. Du kannst fremde Namen nur bei dir umbenennen.'],['Gleicher Name','Zwei Personen mit gleichem Namen erscheinen als Mia und Mia (2).'],['Duell','Du schickst ein Wort, das du selbst gespielt hast. Es zählt, sobald ihr beide es gespielt habt, auch wenn jemand es nicht gelöst hat (dann 6 Versuche). Offene Duelle zählen noch nicht.'],['Rätsel','Du schickst ein selbst getipptes Wort. Es wird getrennt gezählt und nicht verglichen.'],['Versuche sehen','Den Stand des anderen siehst du erst, wenn du selbst fertig bist.'],['Tageswort','Für alle gleich. Du vergleichst dich damit automatisch mit den Personen in deiner Liste; es zählt, sobald beide den Tag gespielt haben. Dein Stand erscheint erst, wenn du selbst fertig bist.'],['Wertung','Pro Person: gelöst, Ø Versuche pro Runde und Versuche gesamt.'],['Statistik','Unter Ergebnisse: deine Tageswort-Zahlen mit Serie und Verteilung der Versuche.'],['Neues Gerät','Wer Browserdaten löscht oder ein neues Gerät nutzt, zählt als neue Person (außer er nutzt die Sicherung).']])}</div>`;
+}
+function sentList(){
+  const l=Object.values(S.chal).filter(c=>c.role==='sent').sort((a,b)=>b.t-a.t).slice(0,30);
+  if(!l.length) return '<div class="muted sm">Noch nichts verschickt.</div>';
+  return l.map(c=>{
+    const rs=c.results||[]; const nm=rs.length?rs.map(r=>esc(personName(r.pid))).join(', '):'wartet';
+    const kind=c.kind==='duel'?'Duell':'Rätsel';
+    let badge='<span class="badge">offen</span>';
+    if (rs.length){ const r=rs[0]; badge=`<span class="badge c">${c.kind==='duel'?'fertig':(r.solved?r.attempts+' von 6':'nicht gelöst')}</span>`; }
+    return `<button class="li" ${rs.length?`data-a="person" data-p="${rs[0].pid}"`:''}><span><div class="a">${nm}</div><div class="b">${kind} · ${c.word.toUpperCase()}</div></span>${badge}</button>`;
+  }).join('');
+}
+function viewChallenge(){
+  const tab=V.tab;
+  let body='';
+  if (tab===0){
+    const h=[]; const seen=new Set(); for(const x of S.hist){ if(seen.has(x.word)) continue; seen.add(x.word); h.push(x); if(h.length>=8) break; }
+    if (!V.pick && h[0]) V.pick=h[0].word;
+    body = `<p class="muted sm" style="margin:10px 0 0;line-height:1.4">Ein Wort, das du selbst gespielt hast. Ihr vergleicht eure Versuche.</p>`+
+      (h.length? `<div style="margin-top:8px;border-top:var(--card-bd)">${h.map(x=>`<button class="li" data-a="pick" data-w="${x.word}" style="min-height:52px;${V.pick===x.word?'outline:2px solid var(--ok);outline-offset:-2px;padding:0 10px':'padding:0 10px'}"><b style="letter-spacing:.08em;font-size:16px">${x.word.toUpperCase()}</b><span class="muted sm" style="display:flex;align-items:center;gap:8px">${x.solved?'gelöst in '+x.attempts+' Versuchen':'nicht gelöst'}${V.pick===x.word?ICON.ok:''}</span></button>`).join('')}</div>`:'<div class="muted sm" style="margin-top:14px">Du hast noch kein Wort gespielt. Spiel erst eine Runde oder nimm „Eigenes Wort“.</div>');
+  } else {
+    body = `<p class="muted sm" style="margin:10px 0 0;line-height:1.4">Ein Wort, das du dir ausdenkst. Nur die andere Person spielt es, es gibt keinen Vergleich.</p>
+    <input id="own" class="txt" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="5 Buchstaben" value="${esc(V.own)}" style="margin-top:12px;text-transform:uppercase;letter-spacing:.2em;text-align:center;font-weight:800;font-size:22px">
+    <div class="sm c" style="margin-top:8px;min-height:20px;color:var(--ok)">${ownStatus()}</div>`;
+  }
+  const lk = V.link ? `<div class="card" style="margin-top:14px"><div class="muted sm" style="font-weight:600">Dein Link</div><div style="font-size:14px;font-weight:600;margin-top:2px;word-break:break-all">${esc(V.link)}</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost sm" data-a="copy">Kopieren</button><button class="btn ghost sm" data-a="shareLink">Teilen</button></div></div>`:'';
+  return `${hdr(backBtn(),'Herausfordern')}<p class="muted sm c" style="margin:8px 0 0">Schick ein Wort, bekomm das Ergebnis zurück.</p>
+  <div style="margin-top:16px">${seg(['Gespielt','Eigenes Wort'],tab,'ctab')}</div>${body}
+  <div style="margin-top:16px;flex:none"><button class="btn" data-a="mklink">Link erstellen</button></div>${lk}
+  <h2 class="s" style="margin-top:22px">Deine Herausforderungen</h2>${sentList()}
+  ${API_URL?'<button class="btn ghost sm" style="margin-top:12px;flex:none;width:100%" data-a="refresh">Ergebnisse abrufen</button>':''}`;
+}
+function ownNorm(){ return norm(V.own.trim()); }
+function ownStatus(){ const w=ownNorm(); if(!w) return ''; if(!/^[a-z]*$/.test(w)) return 'Nur Buchstaben'; if(w.length<5) return ''; if(w.length>5) return 'Zu lang (ae, oe, ue, ss zählen mit)'; return ERLAUBT.has(w)?ICON.ok+' Wort ist in der Liste':'Nicht in der Wortliste'; }
+function createChallenge(){
+  if(!S.name.trim()){ toast('Trag erst deinen Namen ein'); V.view='settings'; return render(); }
+  let kind, word, sres=null;
+  if (V.tab===0){ const h=S.hist.find(x=>x.word===V.pick); if(!h){ toast('Wähle ein gespieltes Wort'); return; } kind='duel'; word=h.word; sres={attempts:h.attempts,solved:h.solved}; }
+  else { const w=ownNorm(); if(w.length!==5||!ERLAUBT.has(w)){ toast('Bitte ein gültiges 5-Buchstaben-Wort'); return; } kind='puzzle'; word=w; }
+  const cid=rid(10); const c={cid, kind, role:'sent', word, t:Date.now(), results:[], my:sres?{attempts:sres.attempts,solved:sres.solved}:null};
+  S.chal[cid]=c; queueAdd({create:{cid, kind, sres}}); V.link=makeLink(c); V.own=''; save(); render(); syncAll(true).then(()=>{ if(V.view==='challenge') render(); });
+}
+function viewAccept(){
+  const I=V.inc; return `${hdr('','',' ')}<div class="c" style="margin-top:6px">${logo(40)}</div>
+  <div class="c muted" style="margin-top:34px;font-size:15px;font-weight:600">${esc(I.sname||'Jemand')} fordert dich heraus</div>
+  <h2 class="c" style="margin:6px 0 0;font-size:30px;font-weight:800">Rate ${I.kind==='duel'?'sein':'ihr'} Wort!</h2>
+  <div class="row" style="margin:24px auto 0;width:min(100%,300px)">${[1,2,3,4,5].map(()=>'<div class="t"></div>').join('')}</div>
+  <div class="c muted sm" style="margin-top:14px">Deutsch · 5 Buchstaben · 6 Versuche</div>
+  <label for="gn" style="margin-top:32px;font-size:16px;font-weight:800">Wie heißt du?</label>
+  <input id="gn" class="txt" maxlength="24" value="${esc(S.name)}" style="margin-top:8px" autocomplete="off">
+  <div class="muted sm" style="margin-top:6px">${esc(I.sname||'Der Absender')} sieht den Namen bei deinem Ergebnis. Du gibst ihn nur einmal ein.</div>
+  ${I.kind==='duel'?`<div class="muted sm" style="margin-top:14px">${esc(I.sname||'Der Absender')} hat das Wort selbst gespielt. Die Versuche siehst du, sobald du fertig bist.</div>`:''}
+  <div style="margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:12px"><button class="btn" data-a="accept-go">Los geht’s</button><button class="btn ghost" data-a="home">Mein eigenes Spiel starten</button></div>`;
+}
+function viewResults(){
+  return `${hdr(backBtn(),'Ergebnisse')}<div style="margin-top:14px">${seg(['Meine Statistik','Vergleiche'],V.rtab,'rtab')}</div>${V.rtab===0?statsHTML():listHTML()}`;
+}
+function statsHTML(){
+  const l=dailyList(), a=agg(l), st=streaks(); const dist=[0,0,0,0,0,0,0]; l.forEach(x=>{ if(x.solved) dist[x.attempts-1]++; else dist[6]++; });
+  const mx=Math.max(1,...dist);
+  const stat=(lab,v,u)=>`<div class="stat"><div class="l">${lab}</div><div class="v">${v}</div>${u?`<div class="u">${u}</div>`:''}</div>`;
+  return `<h2 class="s">Tageswort</h2>
+  <div class="grid2">${stat('Gespielt',a.n)}${stat('Gelöst',a.solved, a.n?Math.round(100*a.solved/a.n)+' %':'')}${stat('Ø Versuche',a.n?'Ø '+fmt1(a.avg):'–','pro Tag')}${stat('Versuche gesamt',a.total)}${stat('Längste Serie',st.best,'gelöste Tage am Stück')}${stat('Aktuelle Serie',st.cur)}</div>
+  <h2 class="s">Verteilung der Versuche</h2>${dist.map((v,i)=>`<div class="bar"><i>${i<6?i+1:'–'}</i><div><b style="width:${Math.max(6,Math.round(100*v/mx))}%;${i===6?'background:var(--x-bg);color:var(--x-fg)':''}">${v}</b></div></div>`).join('')}
+  <p class="muted sm" style="line-height:1.4">Ø = Versuche gesamt geteilt durch gespielte Tage. „–“ = nicht gelöst, zählt als 6 Versuche. Ein ausgelassener Tag unterbricht die Serie.</p>`;
+}
+function listHTML(){
+  const ps=allPeople();
+  return `<p class="muted sm c" style="margin:12px 0 0">Dein Stand mit jeder Person.</p><h2 class="s" style="margin-top:14px">Personen</h2>`+
+  (ps.length? ps.map(p=>{ const d=personData(p); return `<button class="li" data-a="person" data-p="${p}" style="min-height:68px"><span><div class="a">${esc(personName(p))}</div><div class="b">Duelle ${d.duels.length} · Tageswort ${d.daily.length} Tage · Rätsel ${d.puz.me.length+d.puz.they.length}</div></span>${ICON.chev}</button>`; }).join('') : '<div class="muted sm">Noch niemand. Sobald jemand deine Herausforderung spielt oder du eine annimmst, erscheint die Person hier.</div>')+
+  `<div class="card sm" style="margin-top:16px;line-height:1.45">Duell und Tageswort zählen, sobald ihr beide gespielt habt, auch bei „nicht gelöst“ (6 Versuche). Offenes zählt noch nicht. Rätsel laufen getrennt und ohne Vergleich.</div>`+
+  (API_URL?'<button class="btn ghost sm" style="margin-top:12px;flex:none;width:100%" data-a="refresh">Aktualisieren</button>':'');
+}
+function viewPerson(){
+  const p=V.person, nm=personName(p), d=personData(p);
+  const blk=(title,sub,me,they,tn)=>{ const A=agg(me), B=agg(they); const cell=(x,y)=>x.n?y:'–';
+    return `<div class="blk"><div class="h"><b>${title}</b><span>${sub}</span></div><table class="cmp"><tr><th></th><th>Du</th><th>${esc(tn)}</th></tr><tr><td>Gelöst</td><td>${cell(A,A.solved+' von '+A.n)}</td><td>${cell(B,B.solved+' von '+B.n)}</td></tr><tr><td>Ø Versuche</td><td>${cell(A,'Ø '+fmt1(A.avg))}</td><td>${cell(B,'Ø '+fmt1(B.avg))}</td></tr><tr><td>Versuche gesamt</td><td>${cell(A,A.total)}</td><td>${cell(B,B.total)}</td></tr></table></div>`; };
+  const short = nm.length>14? nm.slice(0,13)+'…' : nm;
+  const last = d.duels.slice(0,6).map(x=>`<div class="li" style="min-height:52px"><span><div class="a" style="letter-spacing:.06em;font-weight:700">${x.word.toUpperCase()}</div><div class="b">${esc(x.who)}</div></span><span style="font-size:14px;font-weight:600">du ${x.me.solved?x.me.attempts:'–'} · ${esc(short)} ${x.they.solved?x.they.attempts:'–'}</span></div>`).join('');
+  return `${hdr(backBtn('res-back'),esc(nm),`<button class="ib" data-a="alias" aria-label="Namen ändern">${ICON.edit}</button>`)}
+  ${V.aliasEdit?`<div class="card" style="margin-top:12px"><div class="sm muted" style="margin-bottom:8px">Anzeigename nur bei dir. ${S.people[p]&&S.people[p].name?'Die Person nennt sich „'+esc(S.people[p].name)+'“.':''}</div><input id="al" class="txt" maxlength="24" value="${esc(S.alias[p]||nm)}"><div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" data-a="alias-save">Speichern</button><button class="btn ghost sm" data-a="alias-reset">Zurücksetzen</button></div></div>`:''}
+  ${blk('Duelle',d.duels.length+(d.duels.length===1?' Runde':' Runden'),d.duels.map(x=>x.me),d.duels.map(x=>x.they),short)}
+  ${blk('Tageswort',d.daily.length+(d.daily.length===1?' Tag zusammen':' Tage zusammen'),d.daily.map(x=>x.me),d.daily.map(x=>x.they),short)}
+  ${blk('Rätsel','ohne Vergleich',d.puz.me,d.puz.they,short)}
+  <p class="muted sm" style="line-height:1.4;margin:8px 0 0">Rätsel: „Du“ sind deine Ergebnisse bei den Rätseln von ${esc(short)}, „${esc(short)}“ ihre bei deinen.</p>
+  <label class="chk" style="margin-top:10px"><input type="checkbox" data-a="cmp-toggle" ${S.cmpOff[p]?'':'checked'}><span>Tageswort mit ${esc(short)} vergleichen</span></label>
+  ${last?`<h2 class="s">Letzte Duelle</h2>${last}`:''}
+  <div style="margin-top:auto;padding-top:16px"><button class="btn" data-a="go" data-v="challenge">${esc(short)} herausfordern</button></div>`;
+}
+function render(){
+  const app=document.getElementById('app'); const sc=app.scrollTop; let h='';
+  const v=V.view;
+  h = v==='start'?viewStart(): v==='game'?viewGame(): v==='settings'?viewSettings(): v==='guide'?viewGuide(): v==='challenge'?viewChallenge(): v==='accept'?viewAccept(): v==='results'?viewResults(): v==='person'?viewPerson(): viewStart();
+  app.innerHTML=h; app.scrollTop = (v==='game')?0:sc;
+  if (V.revealRow>=0) setTimeout(()=>{ V.revealRow=-1; },1700);
+}
+
+// ====== Aktionen ======
+const NAV = {};
+document.addEventListener('click', e=>{
+  const el=e.target.closest('[data-a]'); if(!el) return; const a=el.dataset.a;
+  if (a==='key') return key(el.dataset.k);
+  if (a==='go'){ V.view=el.dataset.v; if(V.view==='results') V.rtab=V.rtab||0; V.aliasEdit=false; if(V.view==='challenge') V.link=''; render(); if(V.view==='results'||V.view==='challenge') syncAll(true).then(()=>render()); return; }
+  if (a==='back'){ V.view = (V.view==='guide')?'settings':'start'; V.end=null; return render(); }
+  if (a==='home'){ V.view='start'; V.end=null; if (g()&&g().mode==='chal'&&g().done) S.game=null; return render(); }
+  if (a==='mode'){ S.mode=+el.dataset.i; save(); return render(); }
+  if (a==='play'){ if (g()&&!g().done&&g().mode==='chal'){ V.view='game'; return render(); } if (!S.mode && g() && g().mode==='endless' && !g().done){ V.view='game'; return render(); } return S.mode?startDaily():startEndless(); }
+  if (a==='next'){ V.end=null; return startEndless(); }
+  if (a==='theme'){ S.theme=el.dataset.k; save(); applyTheme(); return render(); }
+  if (a==='ctab'){ V.tab=+el.dataset.i; return render(); }
+  if (a==='pick'){ V.pick=el.dataset.w; return render(); }
+  if (a==='mklink') return createChallenge();
+  if (a==='copy'){ navigator.clipboard&&navigator.clipboard.writeText(V.link).then(()=>toast('Link kopiert'),()=>toast('Kopieren nicht möglich')); return; }
+  if (a==='shareLink'){ if(navigator.share) navigator.share({title:'Worte',text:'Ich fordere dich bei Worte heraus!',url:V.link}).catch(()=>{}); else { navigator.clipboard&&navigator.clipboard.writeText(V.link); toast('Link kopiert'); } return; }
+  if (a==='refresh'){ syncAll(false).then(()=>render()); return; }
+  if (a==='rtab'){ V.rtab=+el.dataset.i; return render(); }
+  if (a==='person'){ V.person=el.dataset.p; V.view='person'; V.aliasEdit=false; return render(); }
+  if (a==='res-back'){ V.view='results'; V.rtab=1; return render(); }
+  if (a==='alias'){ V.aliasEdit=!V.aliasEdit; return render(); }
+  if (a==='alias-save'){ const v=document.getElementById('al').value.trim(); if(v) S.alias[V.person]=v; V.aliasEdit=false; save(); return render(); }
+  if (a==='alias-reset'){ delete S.alias[V.person]; V.aliasEdit=false; save(); return render(); }
+  if (a==='cmp-toggle'){ if(el.checked) delete S.cmpOff[V.person]; else S.cmpOff[V.person]=true; save(); return; }
+  if (a==='accept-go') return acceptGo();
+  if (a==='back-challenge'){ const c=S.chal[g().cid]; S.game=null; V.end=null; V.view='challenge'; V.tab=0; V.link=''; return render(); }
+  if (a==='duel-now'){ const G=g(); V.end=null; V.view='challenge'; V.tab=0; V.pick=G.word; V.link=''; return render(); }
+  if (a==='share'){ const G=g(); const txt=`Worte ${G.date} ${G.solved?G.attempts:'X'}/6\n\n${emojiShare(G)}`; if(navigator.share) navigator.share({text:txt}).catch(()=>{}); else navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast('Kopiert')); return; }
+  if (a==='export'){ const o=JSON.stringify(S); navigator.clipboard&&navigator.clipboard.writeText(o).then(()=>toast('Sicherung kopiert'),()=>toast('Kopieren nicht möglich')); return; }
+  if (a==='import-toggle'){ V.imp=!V.imp; return render(); }
+  if (a==='import'){ try{ const o=JSON.parse(document.getElementById('imp').value); if(!o.pid||!o.chal) throw 0; S=Object.assign(load(),o); save(); applyTheme(); V.imp=false; V.view='start'; toast('Wiederhergestellt'); render(); syncAll(true); }catch(e){ toast('Sicherung nicht lesbar'); } return; }
+});
+document.addEventListener('change', e=>{ const el=e.target; if(el.dataset&&el.dataset.a==='cmp-toggle'){ if(el.checked) delete S.cmpOff[V.person]; else S.cmpOff[V.person]=true; save(); } });
+document.addEventListener('input', e=>{
+  const el=e.target;
+  if (el.id==='nm'){ S.name=el.value.slice(0,24); save(); }
+  if (el.id==='own'){ V.own=el.value; const st=document.querySelector('.sm.c'); if(st) st.innerHTML=ownStatus(); }
+});
+document.addEventListener('keydown', e=>{
+  if (V.view!=='game'||e.ctrlKey||e.metaKey||e.altKey) return;
+  const t=e.target.tagName; if(t==='INPUT'||t==='TEXTAREA') return;
+  if (e.key==='Enter'){ e.preventDefault(); key('enter'); }
+  else if (e.key==='Backspace'){ key('back'); }
+  else { const k=norm(e.key); if (/^[a-z]$/.test(k) && e.key.length===1) key(k); else if ('äöüß'.includes(e.key)) { for (const c of norm(e.key)) key(c); } }
+});
+function acceptGo(){
+  const I=V.inc, nm=document.getElementById('gn').value.trim();
+  if(!nm){ toast('Bitte gib deinen Namen ein'); return; }
+  S.name=nm.slice(0,24); addPerson(I.spid, I.sname);
+  if(!S.chal[I.cid]) S.chal[I.cid]={cid:I.cid, kind:I.kind, role:'recv', word:I.word, spid:I.spid, sname:I.sname, t:Date.now(), my:null, sres:null};
+  const c=S.chal[I.cid];
+  S.game={mode:'chal', word:I.word, guesses:(c.my&&c.my.guesses)||[], done:false, cid:I.cid};
+  if (c.my){ S.game.done=true; S.game.solved=c.my.solved; S.game.attempts=c.my.attempts; }
+  save(); V.view='game'; V.cur=''; V.end=null; render();
+  if (c.my) setTimeout(()=>{ V.end='chal'; render(); syncAll(true).then(()=>render()); },50);
+}
+function handleIncoming(){
+  const L=parseLink(); if(!L) return false;
+  history.replaceState(null,'',location.pathname+location.search);
+  if (L.spid===S.pid){ toast('Das ist dein eigener Link'); V.view='challenge'; return true; }
+  if (!ERLAUBT.has(L.word)){ toast('Link ungültig'); return false; }
+  V.inc=L; V.view='accept'; return true;
+}
+window.addEventListener('hashchange', ()=>{ if(handleIncoming()) render(); });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && API_URL && Date.now()-S.last>60000) syncAll(true).then(()=>{ if(['results','person','challenge'].includes(V.view)) render(); }); });
+
+// ====== Start ======
+S=load(); save(); applyTheme();
+// laufendes Spiel wiederherstellen (nicht beendete Herausforderung)
+if (S.game && S.game.mode==='chal' && !S.game.done){ /* Fortsetzen über „Spielen“ */ }
+else if (S.game && S.game.mode==='endless' && S.game.done) S.game=null;
+handleIncoming(); render();
+if (API_URL) syncAll(true).then(()=>{ if(['results','person','challenge'].includes(V.view)) render(); });
+window.__worte = {S:()=>S, V:()=>V, key, render, evaluate, dailyWord, streaks, agg, personData, LOESUNG, ERLAUBT, makeLink, parseLink, startEndless, startDaily, submit};
+</script>
+</body>
+</html>
