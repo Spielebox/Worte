@@ -45,8 +45,8 @@ button{cursor:pointer}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border:0;border-radius:var(--btn-r);background:var(--btn-bg);color:var(--btn-fg);box-shadow:var(--btn-sh);font-weight:800;font-size:16px;flex:none}
 .btn.ghost{background:transparent;color:var(--text);border:var(--ghost-bd);box-shadow:none;font-weight:700}
 .gw{position:relative;display:inline-flex}
-.bub{position:absolute;right:2px;top:100%;margin-top:9px;white-space:nowrap;border:0;border-radius:10px;padding:8px 12px;font:600 13px var(--font);background:var(--btn-bg);color:var(--btn-fg);box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:5;animation:bubin .5s .6s both}
-.bub::before{content:'';position:absolute;right:15px;top:-6px;width:12px;height:12px;background:var(--btn-bg);transform:rotate(45deg);border-radius:2px}
+.bub{position:absolute;right:calc(100% - 2px);top:62%;white-space:nowrap;border:0;border-radius:10px;padding:8px 12px;font:600 13px var(--font);background:var(--btn-bg);color:var(--btn-fg);box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:5;animation:bubin .5s .6s both}
+.bub::before{content:'';position:absolute;right:-5px;top:9px;width:12px;height:12px;background:var(--btn-bg);transform:rotate(45deg);border-radius:2px}
 @keyframes bubin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .rowb .btn{width:auto;flex:1}
 .btn.sm{height:44px;font-size:14px;width:auto;flex:1}
@@ -242,6 +242,7 @@ function parseLink(){
 }
 
 // ====== Spiel ======
+const VERSION='1.2';
 const EMPTY='     ';
 let V = {view:'start', tab:0, rtab:0, person:null, cur:'     ',pos:0, shake:false, end:null, link:'', pick:null, own:'', tabRes:0, inc:null, aliasEdit:false, revealRow:-1};
 const g = () => S.game;
@@ -322,13 +323,14 @@ function emojiShare(G){ return G.guesses.map(w=>[...evaluate(w,G.word)].map(s=>s
 function viewStart(){
   const sIdx=S.modus==='endless'?1:0;
   return `${hdr('', '', `<span class="gw"><button class="ib" data-a="go" data-v="settings" aria-label="Einstellungen">${ICON.gear}</button>${S.name?'':'<button class="bub" data-a="go" data-v="settings">Trag deinen Namen ein</button>'}</span>`)}
-  <div style="margin-top:${S.name?24:44}px;display:flex;flex-direction:column;align-items:center">${logo()}<p class="muted" style="margin:14px 0 0;font-size:15px">in sechs Versuchen raten</p></div>
+  <div style="margin-top:${S.name?24:48}px;display:flex;flex-direction:column;align-items:center">${logo()}<p class="muted" style="margin:14px 0 0;font-size:15px">in sechs Versuchen raten</p></div>
   <div style="margin-top:40px;font-size:14px;font-weight:700;margin-bottom:8px">Modus</div>
   ${seg(['Tageswort','Endlos'],sIdx,'mode')}
   <div class="muted sm" style="margin-top:8px;min-height:36px">${sIdx?'Zufälliges Wort, beliebig oft.':dailyInfo()}</div>
   <div style="margin-top:16px"><button class="btn" data-a="play">Spielen</button></div>
   <div class="rowb" style="display:flex;gap:12px;margin-top:12px"><button class="btn ghost" data-a="go" data-v="challenge">Herausfordern</button><button class="btn ghost" data-a="go" data-v="results">Ergebnisse</button></div>
-  ${API_URL?'':'<p class="muted sm c" style="margin-top:24px">Ergebnis-Server nicht eingerichtet: Herausforderungen und Vergleiche brauchen ihn.</p>'}`;
+  ${API_URL?'':'<p class="muted sm c" style="margin-top:24px">Ergebnis-Server nicht eingerichtet: Herausforderungen und Vergleiche brauchen ihn.</p>'}
+  <p class="muted c" style="font-size:12px;margin:28px 0 8px;opacity:.7">Version ${VERSION}</p>`;
 }
 function dailyInfo(){ const e=S.daily[today()]; if(e&&e.done) return e.solved?`Heute gelöst in ${e.attempts} Versuchen.`:'Heute nicht gelöst.'; if(e) return 'Angefangen, mach weiter.'; return 'Ein Wort pro Tag, für alle gleich.'; }
 function viewGame(){
@@ -370,7 +372,8 @@ function viewSettings(){
   <h2 class="s">Sicherung</h2>
   <div class="muted sm">Dein Gerät merkt sich dich per Zufalls-Kennung. Mit der Sicherung ziehst du auf ein anderes Gerät um, ohne als neue Person zu zählen.</div>
   <div style="display:flex;gap:10px;margin-top:10px"><button class="btn ghost sm" data-a="export">Kopieren</button><button class="btn ghost sm" data-a="import-toggle">Einfügen</button></div>
-  ${V.imp?`<textarea id="imp" class="txt" style="margin-top:10px" placeholder="Sicherung hier einfügen"></textarea><button class="btn sm" style="margin-top:10px;flex:none;width:100%" data-a="import">Wiederherstellen</button>`:''}`;
+  ${V.imp?`<textarea id="imp" class="txt" style="margin-top:10px" placeholder="Sicherung hier einfügen"></textarea><button class="btn sm" style="margin-top:10px;flex:none;width:100%" data-a="import">Wiederherstellen</button>`:''}
+  <p class="muted c" style="font-size:12px;margin:28px 0 8px;opacity:.7">Worte · Version ${VERSION}</p>`;
 }
 function viewGuide(){
   const sec=(t,rows)=>`<h3>${t}</h3><div class="ref">${rows.map(([k,v])=>`<div><b>${k}</b><span style="flex:1">${v}</span></div>`).join('')}</div>`;
