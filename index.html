@@ -131,7 +131,7 @@ const _orders={};
 function dailyOrder(c){ if(_orders[c]) return _orders[c]; const a=LOESUNG.slice(), r=mulberry(DAILY_SEED+c*7919); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   if (c>0){ const last=dailyOrder(c-1)[a.length-1]; if(a[0]===last){ [a[0],a[1]]=[a[1],a[0]]; } }
   return _orders[c]=a; }
-function dailyWord(date){ const n=LOESUNG.length, d=dayNum(date)-dayNum(DAILY_START), c=Math.floor(d/n), k=((d%n)+n)%n; return dailyOrder(c)[k]; }
+function dailyWord(date){ const n=LOESUNG.length, d=dayNum(date)-dayNum(DAILY_START), c=Math.max(0,Math.floor(d/n)), k=((d%n)+n)%n; return dailyOrder(c)[k]; }
 function evaluate(g, w){ const r=Array(5).fill('x'), left={}; for(let i=0;i<5;i++){ if(g[i]===w[i]) r[i]='c'; else left[w[i]]=(left[w[i]]||0)+1; } for(let i=0;i<5;i++){ if(r[i]!=='c' && left[g[i]]>0){ r[i]='p'; left[g[i]]--; } } return r.join(''); }
 const ICON = {
   back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
