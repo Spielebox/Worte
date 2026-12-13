@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@500;600;700;800&family=DM+Sans:wght@500;600;700&family=Fraunces:wght@700&family=Bitter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#14485a;--text:#fff;--muted:#b7d3dc;--tile-r:5px;--tile-bw:2px;--tile-sh:0 3px 0 rgba(0,0,0,.3);--tile-empty-bg:#1d6074;--tile-empty-bc:#0e3644;--typed-bg:#f5e6bd;--typed-fg:#2b2b2b;--typed-bc:#d9c589;--c-bg:#2f7d49;--c-fg:#fff;--p-bg:#f0a53a;--p-fg:#2b2b2b;--x-bg:#6f6859;--x-fg:#fff;--key-bg:#f5e6bd;--key-fg:#2b2b2b;--key-r:6px;--key-sh:0 3px 0 #bfa66a;--kc-bg:#2f7d49;--kc-fg:#fff;--kp-bg:#f0a53a;--kp-fg:#2b2b2b;--kx-bg:#0e3644;--kx-fg:#b7d3dc;--seg-bg:#0e3644;--seg-r:8px;--seg-on-bg:#f5e6bd;--seg-on-fg:#2b2b2b;--btn-bg:#f5e6bd;--btn-fg:#2b2b2b;--btn-r:8px;--btn-sh:0 3px 0 #bfa66a;--ghost-bd:1.5px solid #8fb6c3;--card-bg:#0e3644;--card-bd:1px solid #1d6074;--ok:#f5e6bd;--font:'Montserrat',system-ui,sans-serif;--tfont:'Montserrat',system-ui,sans-serif;--tls:.1em}
+:root{--bg:#14485a;--text:#fff;--muted:#b7d3dc;--tile-r:5px;--tile-bw:2px;--tile-sh:0 3px 0 rgba(0,0,0,.3);--tile-empty-bg:#1d6074;--tile-empty-bc:#0e3644;--typed-bg:#f5e6bd;--typed-fg:#2b2b2b;--typed-bc:#d9c589;--c-bg:#2f7d49;--c-fg:#fff;--p-bg:#f0a53a;--p-fg:#2b2b2b;--x-bg:#6f6859;--x-fg:#fff;--key-bg:#f5e6bd;--key-fg:#2b2b2b;--key-r:6px;--key-sh:0 3px 0 #bfa66a;--kc-bg:#2f7d49;--kc-fg:#fff;--kp-bg:#f0a53a;--kp-fg:#2b2b2b;--kx-bg:#0e3644;--kx-fg:#b7d3dc;--seg-bg:#0e3644;--seg-r:8px;--seg-on-bg:#f5e6bd;--seg-on-fg:#2b2b2b;--btn-bg:#f5e6bd;--btn-fg:#2b2b2b;--btn-r:8px;--btn-sh:0 3px 0 #bfa66a;--ghost-bd:1.5px solid #8fb6c3;--card-bg:#0e3644;--card-bd:1px solid #1d6074;--ok:#f5e6bd;--font:'Montserrat',system-ui,sans-serif;--tfont:'Montserrat',system-ui,sans-serif;--tls:.1em;--act-bg:#2c7d96;--act-bc:#a9dcea;--act-f:brightness(1.12)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);touch-action:manipulation}
 body{display:flex;justify-content:center}
@@ -25,6 +25,8 @@ button{cursor:pointer}
 .sp{width:44px;height:44px;flex:none}
 .muted{color:var(--muted)}
 .t{display:flex;align-items:center;justify-content:center;aspect-ratio:1;width:100%;font-family:var(--tfont);font-weight:700;font-size:min(8vw,32px);border:var(--tile-bw) solid var(--tile-empty-bc);border-radius:var(--tile-r);background:var(--tile-empty-bg);color:var(--text);text-transform:uppercase}
+.t.act{background:var(--act-bg);border-color:var(--act-bc);box-shadow:0 0 0 2px var(--act-bc)}
+.t.typed.act{background:var(--typed-bg);filter:var(--act-f);box-shadow:0 0 0 2px var(--act-bc)}
 .t.typed{background:var(--typed-bg);color:var(--typed-fg);border-color:var(--typed-bc);box-shadow:var(--tile-sh);transform:scale(1.02)}
 .t.c{background:var(--c-bg);color:var(--c-fg);border-color:var(--c-bg);box-shadow:var(--tile-sh)}
 .t.p{background:var(--p-bg);color:var(--p-fg);border-color:var(--p-bg);box-shadow:var(--tile-sh)}
@@ -42,6 +44,10 @@ button{cursor:pointer}
 .k.c{background:var(--kc-bg);color:var(--kc-fg)}.k.p{background:var(--kp-bg);color:var(--kp-fg)}.k.x{background:var(--kx-bg);color:var(--kx-fg)}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border:0;border-radius:var(--btn-r);background:var(--btn-bg);color:var(--btn-fg);box-shadow:var(--btn-sh);font-weight:800;font-size:16px;flex:none}
 .btn.ghost{background:transparent;color:var(--text);border:var(--ghost-bd);box-shadow:none;font-weight:700}
+.gw{position:relative;display:inline-flex}
+.bub{position:absolute;right:2px;top:100%;margin-top:9px;white-space:nowrap;border:0;border-radius:10px;padding:8px 12px;font:600 13px var(--font);background:var(--btn-bg);color:var(--btn-fg);box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:5;animation:bubin .5s .6s both}
+.bub::before{content:'';position:absolute;right:15px;top:-6px;width:12px;height:12px;background:var(--btn-bg);transform:rotate(45deg);border-radius:2px}
+@keyframes bubin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .rowb .btn{width:auto;flex:1}
 .btn.sm{height:44px;font-size:14px;width:auto;flex:1}
 .btn:disabled{opacity:.45}
@@ -91,9 +97,9 @@ const LOES_SET = new Set(LOESUNG);
 // ====== Designs ======
 const THEMES = {
   scrabble:{name:'Buchstabenbrett',sub:'Standard',tc:'#14485a',v:{}},
-  dark:{name:'Klassisch dunkel',tc:'#121213',v:{'--bg':'#121213','--text':'#fff','--muted':'#9a9aa0','--tile-r':'4px','--tile-sh':'none','--tile-empty-bg':'transparent','--tile-empty-bc':'#3a3a3c','--typed-bg':'transparent','--typed-fg':'#fff','--typed-bc':'#818384','--c-bg':'#3f7a3a','--p-bg':'#c9a227','--p-fg':'#121213','--x-bg':'#3a3a3c','--key-bg':'#2b2b2e','--key-fg':'#fff','--key-sh':'none','--kc-bg':'#3f7a3a','--kp-bg':'#c9a227','--kp-fg':'#121213','--kx-bg':'#1b1b1d','--kx-fg':'#8a8a90','--seg-bg':'#1e1e20','--seg-on-bg':'#3a3a3c','--seg-on-fg':'#fff','--btn-bg':'#3f7a3a','--btn-fg':'#fff','--btn-sh':'none','--ghost-bd':'1.5px solid #6e6e73','--card-bg':'#1b1b1d','--card-bd':'1px solid #2e2e31','--ok':'#8fd18a','--font':"'Inter',system-ui,sans-serif",'--tfont':"'Inter',system-ui,sans-serif"}},
-  light:{name:'Hell und clean',tc:'#fafaf7',v:{'--bg':'#fafaf7','--text':'#1a1a1a','--muted':'#5f6368','--tile-r':'8px','--tile-sh':'none','--tile-empty-bg':'#fff','--tile-empty-bc':'#d3d6da','--typed-bg':'#fff','--typed-fg':'#1a1a1a','--typed-bc':'#1a1a1a','--c-bg':'#2f6fb5','--p-bg':'#e8873a','--p-fg':'#1a1a1a','--x-bg':'#6b6f72','--key-bg':'#e3e5e8','--key-fg':'#1a1a1a','--key-r':'8px','--key-sh':'none','--kc-bg':'#2f6fb5','--kp-bg':'#e8873a','--kp-fg':'#1a1a1a','--kx-bg':'#c4c7ca','--kx-fg':'#454849','--seg-bg':'#ecece6','--seg-r':'12px','--seg-on-bg':'#fff','--seg-on-fg':'#1a1a1a','--btn-bg':'#1a1a1a','--btn-fg':'#fff','--btn-r':'12px','--btn-sh':'none','--ghost-bd':'1.5px solid #8a8d90','--card-bg':'#fff','--card-bd':'1px solid #e3e5e8','--ok':'#2f6fb5','--font':"'DM Sans',system-ui,sans-serif",'--tfont':"'Fraunces',Georgia,serif"}},
-  holz:{name:'Retro',tc:'#1f3b2d',v:{'--bg':'#1f3b2d','--text':'#f6ecd9','--muted':'#b9c9b8','--tile-r':'6px','--tile-empty-bg':'#2a4a39','--tile-empty-bc':'#193024','--typed-bg':'#e8c98f','--typed-fg':'#3a2410','--typed-bc':'#c9a56a','--c-bg':'#7fb069','--c-fg':'#10260c','--p-bg':'#e07a3f','--p-fg':'#1f0f05','--x-bg':'#5b4636','--x-fg':'#f2e3c9','--key-bg':'#e8c98f','--key-fg':'#3a2410','--key-r':'8px','--key-sh':'0 3px 0 #a07a3f','--kc-bg':'#7fb069','--kc-fg':'#10260c','--kp-bg':'#e07a3f','--kp-fg':'#1f0f05','--kx-bg':'#2a4a39','--kx-fg':'#b9c9b8','--seg-bg':'#2a4a39','--seg-on-bg':'#e8c98f','--seg-on-fg':'#3a2410','--btn-bg':'#e8c98f','--btn-fg':'#3a2410','--btn-r':'10px','--btn-sh':'0 3px 0 #a07a3f','--ghost-bd':'1.5px solid #8fa893','--card-bg':'#2a4a39','--card-bd':'1px solid #3a5e4a','--ok':'#bfe3a8','--font':"'Bitter',Georgia,serif",'--tfont':"'Bitter',Georgia,serif"}}
+  dark:{name:'Klassisch dunkel',tc:'#121213',v:{'--bg':'#121213','--text':'#fff','--muted':'#9a9aa0','--tile-r':'4px','--tile-sh':'none','--tile-empty-bg':'transparent','--tile-empty-bc':'#3a3a3c','--typed-bg':'transparent','--typed-fg':'#fff','--typed-bc':'#818384','--act-bg':'#2a2a2d','--act-bc':'#9a9a9f','--act-f':'brightness(1.25)','--c-bg':'#3f7a3a','--p-bg':'#c9a227','--p-fg':'#121213','--x-bg':'#3a3a3c','--key-bg':'#2b2b2e','--key-fg':'#fff','--key-sh':'none','--kc-bg':'#3f7a3a','--kp-bg':'#c9a227','--kp-fg':'#121213','--kx-bg':'#1b1b1d','--kx-fg':'#8a8a90','--seg-bg':'#1e1e20','--seg-on-bg':'#3a3a3c','--seg-on-fg':'#fff','--btn-bg':'#3f7a3a','--btn-fg':'#fff','--btn-sh':'none','--ghost-bd':'1.5px solid #6e6e73','--card-bg':'#1b1b1d','--card-bd':'1px solid #2e2e31','--ok':'#8fd18a','--font':"'Inter',system-ui,sans-serif",'--tfont':"'Inter',system-ui,sans-serif"}},
+  light:{name:'Hell und clean',tc:'#fafaf7',v:{'--bg':'#fafaf7','--text':'#1a1a1a','--muted':'#5f6368','--tile-r':'8px','--tile-sh':'none','--tile-empty-bg':'#fff','--tile-empty-bc':'#d3d6da','--typed-bg':'#fff','--typed-fg':'#1a1a1a','--typed-bc':'#1a1a1a','--act-bg':'#e2e4e7','--act-bc':'#8a8d90','--act-f':'brightness(.93)','--c-bg':'#2f6fb5','--p-bg':'#e8873a','--p-fg':'#1a1a1a','--x-bg':'#6b6f72','--key-bg':'#e3e5e8','--key-fg':'#1a1a1a','--key-r':'8px','--key-sh':'none','--kc-bg':'#2f6fb5','--kp-bg':'#e8873a','--kp-fg':'#1a1a1a','--kx-bg':'#c4c7ca','--kx-fg':'#454849','--seg-bg':'#ecece6','--seg-r':'12px','--seg-on-bg':'#fff','--seg-on-fg':'#1a1a1a','--btn-bg':'#1a1a1a','--btn-fg':'#fff','--btn-r':'12px','--btn-sh':'none','--ghost-bd':'1.5px solid #8a8d90','--card-bg':'#fff','--card-bd':'1px solid #e3e5e8','--ok':'#2f6fb5','--font':"'DM Sans',system-ui,sans-serif",'--tfont':"'Fraunces',Georgia,serif"}},
+  holz:{name:'Retro',tc:'#1f3b2d',v:{'--bg':'#1f3b2d','--text':'#f6ecd9','--muted':'#b9c9b8','--tile-r':'6px','--tile-empty-bg':'#2a4a39','--tile-empty-bc':'#193024','--typed-bg':'#e8c98f','--typed-fg':'#3a2410','--typed-bc':'#c9a56a','--act-bg':'#3b634b','--act-bc':'#e8c98f','--act-f':'brightness(1.1)','--c-bg':'#7fb069','--c-fg':'#10260c','--p-bg':'#e07a3f','--p-fg':'#1f0f05','--x-bg':'#5b4636','--x-fg':'#f2e3c9','--key-bg':'#e8c98f','--key-fg':'#3a2410','--key-r':'8px','--key-sh':'0 3px 0 #a07a3f','--kc-bg':'#7fb069','--kc-fg':'#10260c','--kp-bg':'#e07a3f','--kp-fg':'#1f0f05','--kx-bg':'#2a4a39','--kx-fg':'#b9c9b8','--seg-bg':'#2a4a39','--seg-on-bg':'#e8c98f','--seg-on-fg':'#3a2410','--btn-bg':'#e8c98f','--btn-fg':'#3a2410','--btn-r':'10px','--btn-sh':'0 3px 0 #a07a3f','--ghost-bd':'1.5px solid #8fa893','--card-bg':'#2a4a39','--card-bd':'1px solid #3a5e4a','--ok':'#bfe3a8','--font':"'Bitter',Georgia,serif",'--tfont':"'Bitter',Georgia,serif"}}
 };
 function applyTheme(){
   const th = THEMES[S.theme] || THEMES.scrabble, st = document.documentElement.style;
@@ -108,7 +114,7 @@ function rid(n){ const a=new Uint8Array(n); crypto.getRandomValues(a); return Ar
 let S;
 function load(){
   let o = {}; try { o = JSON.parse(localStorage.getItem(LS) || '{}'); } catch(e){}
-  return Object.assign({pid:rid(20), name:'', theme:'scrabble', mode:0, people:{}, alias:{}, cmpOff:{}, chal:{}, daily:{}, hist:[], game:null, queue:[], dailyCmp:{}, last:0}, o);
+  return Object.assign({pid:rid(20), name:'', theme:'scrabble', modus:'daily', people:{}, alias:{}, cmpOff:{}, chal:{}, daily:{}, hist:[], game:null, queue:[], dailyCmp:{}, last:0}, o);
 }
 function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e){} }
 
@@ -236,9 +242,10 @@ function parseLink(){
 }
 
 // ====== Spiel ======
-let V = {view:'start', tab:0, rtab:0, person:null, cur:'', shake:false, end:null, link:'', pick:null, own:'', tabRes:0, inc:null, aliasEdit:false, revealRow:-1};
+const EMPTY='     ';
+let V = {view:'start', tab:0, rtab:0, person:null, cur:'     ',pos:0, shake:false, end:null, link:'', pick:null, own:'', tabRes:0, inc:null, aliasEdit:false, revealRow:-1};
 const g = () => S.game;
-function newGame(mode, word, extra){ S.game = Object.assign({mode, word, guesses:[], done:false}, extra||{}); V.cur=''; save(); }
+function newGame(mode, word, extra){ S.game = Object.assign({mode, word, guesses:[], done:false}, extra||{}); V.cur=EMPTY;V.pos=0; save(); }
 function startEndless(){
   const recent = new Set(S.hist.slice(0,300).map(h=>h.word)); let pool=LOESUNG.filter(w=>!recent.has(w)); if(pool.length<50) pool=LOESUNG;
   newGame('endless', pool[Math.floor(Math.random()*pool.length)]); V.view='game'; render();
@@ -247,13 +254,13 @@ function startDaily(){
   const d=today(), e=S.daily[d];
   if (e && e.done){ S.game={mode:'daily',word:dailyWord(d),guesses:e.guesses,done:true,date:d}; V.view='game'; V.end=V.end; render(); setTimeout(()=>{V.end='daily'; render();},50); return; }
   if (e) S.game={mode:'daily',word:dailyWord(d),guesses:e.guesses,done:false,date:d}; else newGame('daily', dailyWord(d), {date:d});
-  V.cur=''; V.view='game'; render();
+  V.cur=EMPTY;V.pos=0; V.view='game'; render();
 }
 function submit(){
   const G=g(); if(!G||G.done) return; const w=V.cur;
-  if (w.length<5){ shakeRow('Zu kurz'); return; }
+  if (w.includes(' ')){ shakeRow('Zu kurz'); return; }
   if (!ERLAUBT.has(w)){ shakeRow('Nicht in der Wortliste'); return; }
-  G.guesses.push(w); V.cur=''; V.revealRow=G.guesses.length-1;
+  G.guesses.push(w); V.cur=EMPTY;V.pos=0; V.revealRow=G.guesses.length-1;
   const solved = w===G.word, over = solved || G.guesses.length>=6;
   if (over){ G.done=true; G.solved=solved; G.attempts = solved?G.guesses.length:6; finishGame(); }
   if (G.mode==='daily') S.daily[G.date]={guesses:G.guesses.slice(), done:G.done, solved:!!G.solved, attempts:G.attempts};
@@ -274,8 +281,18 @@ function shakeRow(m){ toast(m); V.shake=true; render(); setTimeout(()=>{V.shake=
 function key(k){
   const G=g(); if(!G||G.done||V.view!=='game'||V.end) return;
   if (k==='enter') return submit();
-  if (k==='back'){ V.cur=V.cur.slice(0,-1); return render(); }
-  if (/^[a-z]$/.test(k) && V.cur.length<5){ V.cur+=k; render(); }
+  const setAt=(i,c)=>{ V.cur=V.cur.slice(0,i)+c+V.cur.slice(i+1); };
+  if (k==='back'){
+    if (V.cur[V.pos]!==' ') setAt(V.pos,' ');
+    else if (V.pos>0){ V.pos--; setAt(V.pos,' '); }
+    return render();
+  }
+  if (/^[a-z]$/.test(k)){
+    setAt(V.pos,k);
+    let n=V.cur.indexOf(' ',V.pos+1); if (n<0) n=V.cur.indexOf(' ');
+    if (n>=0) V.pos=n;
+    render();
+  }
 }
 
 // ====== Ansichten ======
@@ -288,8 +305,9 @@ function boardHTML(G){
     for (let i=0;i<5;i++){
       let ch='', cls='t';
       if (guess){ const st=evaluate(guess,G.word); ch=guess[i]; cls+=' '+st[i]; if (r===V.revealRow) cls+=' rev'; }
-      else if (isCur && V.cur[i]){ ch=V.cur[i]; cls+=' typed'; }
-      h+=`<div class="${cls}" ${guess&&r===V.revealRow?`style="animation-delay:${i*0.28}s"`:''}>${ch}</div>`;
+      else if (isCur && V.cur[i]!==' '){ ch=V.cur[i]; cls+=' typed'; }
+      if (isCur && !V.end && i===V.pos) cls+=' act';
+      h+=`<div class="${cls}" ${isCur?`data-a="slot" data-i="${i}"`:''} ${guess&&r===V.revealRow?`style="animation-delay:${i*0.28}s"`:''}>${ch}</div>`;
     }
     h+='</div>';
   }
@@ -302,12 +320,12 @@ function kbHTML(G){
 }
 function emojiShare(G){ return G.guesses.map(w=>[...evaluate(w,G.word)].map(s=>s==='c'?'🟩':s==='p'?'🟨':'⬛').join('')).join('\n'); }
 function viewStart(){
-  const sIdx=S.mode;
-  return `${hdr('', '', `<button class="ib" data-a="go" data-v="settings" aria-label="Einstellungen">${ICON.gear}</button>`)}
-  <div style="margin-top:24px;display:flex;flex-direction:column;align-items:center">${logo()}<p class="muted" style="margin:14px 0 0;font-size:15px">in sechs Versuchen raten</p></div>
+  const sIdx=S.modus==='endless'?1:0;
+  return `${hdr('', '', `<span class="gw"><button class="ib" data-a="go" data-v="settings" aria-label="Einstellungen">${ICON.gear}</button>${S.name?'':'<button class="bub" data-a="go" data-v="settings">Trag deinen Namen ein</button>'}</span>`)}
+  <div style="margin-top:${S.name?24:44}px;display:flex;flex-direction:column;align-items:center">${logo()}<p class="muted" style="margin:14px 0 0;font-size:15px">in sechs Versuchen raten</p></div>
   <div style="margin-top:40px;font-size:14px;font-weight:700;margin-bottom:8px">Modus</div>
-  ${seg(['Endlos','Tageswort'],sIdx,'mode')}
-  <div class="muted sm" style="margin-top:8px;min-height:36px">${sIdx?dailyInfo():'Zufälliges Wort, beliebig oft.'}</div>
+  ${seg(['Tageswort','Endlos'],sIdx,'mode')}
+  <div class="muted sm" style="margin-top:8px;min-height:36px">${sIdx?'Zufälliges Wort, beliebig oft.':dailyInfo()}</div>
   <div style="margin-top:16px"><button class="btn" data-a="play">Spielen</button></div>
   <div class="rowb" style="display:flex;gap:12px;margin-top:12px"><button class="btn ghost" data-a="go" data-v="challenge">Herausfordern</button><button class="btn ghost" data-a="go" data-v="results">Ergebnisse</button></div>
   ${API_URL?'':'<p class="muted sm c" style="margin-top:24px">Ergebnis-Server nicht eingerichtet: Herausforderungen und Vergleiche brauchen ihn.</p>'}`;
@@ -465,11 +483,12 @@ const NAV = {};
 document.addEventListener('click', e=>{
   const el=e.target.closest('[data-a]'); if(!el) return; const a=el.dataset.a;
   if (a==='key') return key(el.dataset.k);
+  if (a==='slot'){ if(g()&&!g().done&&!V.end){ V.pos=+el.dataset.i; render(); } return; }
   if (a==='go'){ V.view=el.dataset.v; if(V.view==='results') V.rtab=V.rtab||0; V.aliasEdit=false; if(V.view==='challenge') V.link=''; render(); if(V.view==='results'||V.view==='challenge') syncAll(true).then(()=>render()); return; }
   if (a==='back'){ V.view = (V.view==='guide')?'settings':'start'; V.end=null; return render(); }
   if (a==='home'){ V.view='start'; V.end=null; if (g()&&g().mode==='chal'&&g().done) S.game=null; return render(); }
-  if (a==='mode'){ S.mode=+el.dataset.i; save(); return render(); }
-  if (a==='play'){ if (g()&&!g().done&&g().mode==='chal'){ V.view='game'; return render(); } if (!S.mode && g() && g().mode==='endless' && !g().done){ V.view='game'; return render(); } return S.mode?startDaily():startEndless(); }
+  if (a==='mode'){ S.modus=+el.dataset.i?'endless':'daily'; save(); return render(); }
+  if (a==='play'){ if (g()&&!g().done&&g().mode==='chal'){ V.view='game'; return render(); } if (S.modus==='endless' && g() && g().mode==='endless' && !g().done){ V.view='game'; return render(); } return S.modus==='endless'?startEndless():startDaily(); }
   if (a==='next'){ V.end=null; return startEndless(); }
   if (a==='theme'){ S.theme=el.dataset.k; save(); applyTheme(); return render(); }
   if (a==='ctab'){ V.tab=+el.dataset.i; return render(); }
@@ -514,7 +533,7 @@ function acceptGo(){
   const c=S.chal[I.cid];
   S.game={mode:'chal', word:I.word, guesses:(c.my&&c.my.guesses)||[], done:false, cid:I.cid};
   if (c.my){ S.game.done=true; S.game.solved=c.my.solved; S.game.attempts=c.my.attempts; }
-  save(); V.view='game'; V.cur=''; V.end=null; render();
+  save(); V.view='game'; V.cur=EMPTY;V.pos=0; V.end=null; render();
   if (c.my) setTimeout(()=>{ V.end='chal'; render(); syncAll(true).then(()=>render()); },50);
 }
 function handleIncoming(){
