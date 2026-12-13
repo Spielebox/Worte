@@ -66,6 +66,15 @@ export async function sync(body, env) {
     }
   }
 
+  // 2b) Freund verbinden: dem Einladenden meine Kennung hinterlegen
+  if (body.friend && RE_ID.test(body.friend.to || '') && body.friend.to !== me.pid) {
+    const fl = (await getJ('fr:' + body.friend.to)) || [];
+    if (!fl.some((x) => x.pid === me.pid) && fl.length < 300) {
+      fl.push({ pid: me.pid, name: myName });
+      await putJ('fr:' + body.friend.to, fl);
+    }
+  }
+
   // 3) Tageswort melden (einmal je Datum)
   let myDaily = await getJ('dp:' + me.pid);
   if (body.daily) {
@@ -101,6 +110,8 @@ export async function sync(body, env) {
     }
     out.challenges[cid] = e;
   }
+
+  out.friends = ((await getJ('fr:' + me.pid)) || []).slice(0, 300);
 
   const pids = (q.pids || []).filter((x) => RE_ID.test(x) && x !== me.pid).slice(0, MAX_PIDS);
   const dates = (q.dates || []).filter((x) => RE_DATE.test(x)).slice(0, MAX_DATES);
