@@ -39,7 +39,15 @@ button{cursor:pointer}
 .row.shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .board{display:flex;flex-direction:column;gap:6px;width:min(100%,330px);margin:0 auto}
+.board.gr{width:min(100%,330px,calc((100dvh - 345px)*.8))}
 .kb{display:flex;flex-direction:column;gap:7px;margin-top:auto;padding-top:10px;flex:none}
+.gsr{display:flex;justify-content:flex-end}
+.gs{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border:0;border-radius:var(--key-r);background:var(--kc-bg);color:var(--kc-fg);box-shadow:var(--key-sh);font:700 14px var(--font)}
+.gs i{font-style:normal;width:20px;height:20px;border-radius:4px;background:var(--kc-fg);color:var(--kc-bg);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
+.gin{animation:gin .24s ease-out both}.gout{animation:gout .24s ease-in both;pointer-events:none}
+@keyframes gin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes gout{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px)}}
+.gs:disabled{opacity:.4;box-shadow:none}
 .kr{display:flex;gap:5px;justify-content:center}
 .k{flex:1;min-width:0;max-width:44px;height:52px;border:0;border-radius:var(--key-r);background:var(--key-bg);color:var(--key-fg);box-shadow:var(--key-sh);font-weight:700;font-size:16px;padding:0;text-transform:uppercase}
 .k.w{max-width:62px;flex:1.5;font-size:18px}
@@ -73,7 +81,7 @@ textarea.txt{height:90px;padding:10px 14px;font-size:13px}
 .bar{display:flex;align-items:center;gap:10px;height:28px;flex:none}.bar i{width:16px;text-align:center;font-style:normal;font-size:13px;font-weight:700;color:var(--muted)}.bar div{flex:1}.bar b{display:flex;align-items:center;justify-content:flex-end;padding-right:6px;height:20px;border-radius:5px;background:var(--c-bg);color:var(--c-fg);font-size:12px;min-width:24px}
 table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp td,table.cmp th{padding:8px 14px;text-align:right;border-top:var(--card-bd)}table.cmp th{font-size:12px;color:var(--muted);border-top:0;padding-bottom:4px}table.cmp td:first-child,table.cmp th:first-child{text-align:left;color:var(--muted)}table.cmp td{font-weight:800}table.cmp td:first-child{font-weight:500}
 .blk{border:var(--card-bd);background:var(--card-bg);border-radius:12px;overflow:hidden;margin-top:12px;flex:none}.blk .h{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px 2px}.blk .h b{font-size:15px}.blk .h span{font-size:12px;color:var(--muted)}
-.ref{margin-top:12px;border-radius:12px;border:var(--card-bd);background:var(--card-bg);overflow:hidden;flex:none}.ref>div{display:flex;gap:12px;padding:11px 14px;font-size:14px;line-height:1.4}.ref>div+div{border-top:var(--card-bd)}.ref b{flex:0 0 112px}
+.ref{margin-top:12px;border-radius:12px;border:var(--card-bd);background:var(--card-bg);overflow:hidden;flex:none}.ref>div{display:flex;gap:12px;padding:11px 14px;font-size:14px;line-height:1.4}.ref>div+div{border-top:var(--card-bd)}.ref b{flex:0 0 112px}.ref.st b{flex:0 0 18px}
 .guide h3{margin:24px 0 0;font-size:16px;font-weight:800;flex:none}
 .grow{flex:1}.sm{font-size:13px}.c{text-align:center}
 .end{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:5}
@@ -117,6 +125,8 @@ function applyTheme(){
 // ====== Speicher ======
 const LS = 'worte.v1';
 function rid(n){ const a=new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join(''); }
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 let S;
 function load(){
   let o = {}; try { o = JSON.parse(localStorage.getItem(LS) || '{}'); } catch(e){}
@@ -294,7 +304,12 @@ function key(k){
   const setAt=(i,c)=>{ V.cur=V.cur.slice(0,i)+c+V.cur.slice(i+1); };
   if (k==='back'){
     if (V.cur[V.pos]!==' ') setAt(V.pos,' ');
-    else if (V.pos>0){ V.pos--; setAt(V.pos,' '); }
+    else {
+      let i=V.pos-1; while(i>=0 && V.cur[i]===' ') i--;
+      if (i<0){ i=4; while(i>V.pos && V.cur[i]===' ') i--; if (i<=V.pos) i=-1; }
+      if (i>=0){ V.pos=i; setAt(i,' '); } else V.pos=0;
+    }
+    if (V.cur.trim()==='') V.pos=0;
     return render();
   }
   if (/^[a-z]$/.test(k)){
@@ -307,7 +322,7 @@ function key(k){
 
 // ====== Ansichten ======
 function boardHTML(G){
-  let h='<div class="board">';
+  let h=`<div class="board${!G.done&&Object.keys(greenMap(G)).length?' gr':''}">`;
   for (let r=0;r<6;r++){
     const guess=G.guesses[r]; const isCur = r===G.guesses.length && !G.done;
     const rowCls = 'row'+(isCur&&V.shake?' shake':'');
@@ -323,10 +338,16 @@ function boardHTML(G){
   }
   return h+'</div>';
 }
+function greenMap(G){ const gm={}; G.guesses.forEach(w=>{ const e=[...evaluate(w,G.word)]; e.forEach((v,i)=>{ if(v==='c') gm[i]=w[i]; }); }); return gm; }
 function kbHTML(G){
   const st={}; G.guesses.forEach(w=>{ const e=evaluate(w,G.word); [...w].forEach((c,i)=>{ const v=e[i], o=st[c]; if(v==='c'||(v==='p'&&o!=='c')||(!o)) st[c]=(o==='c')?'c':v; }); });
   const rows=['qwertzuiop','asdfghjkl','#yxcvbnm$'];
-  return '<div class="kb">'+rows.map(r=>'<div class="kr">'+[...r].map(c=>c==='#'?'<button class="k w" data-a="key" data-k="enter" aria-label="Eingabe">↵</button>':c==='$'?'<button class="k w" data-a="key" data-k="back" aria-label="Löschen">⌫</button>':`<button class="k ${st[c]||''}" data-a="key" data-k="${c}">${c}</button>`).join('')+'</div>').join('')+'</div>';
+  const gm=greenMap(G), gk=Object.keys(gm), open=!G.done&&!V.end&&gk.some(i=>V.cur[i]!==gm[i]);
+  const now=Date.now(); if (open!==!!V.gsOpen){ V.gsOpen=open; V.gsT=now; }
+  const el=now-(V.gsT||0), anim=el<260, dl=anim?` style="animation-delay:-${el}ms"`:'';
+  const gbtn=open?`<div class="gsr"><button class="gs${anim?' gin':''}"${dl} data-a="greens"><i>✓</i>Grüne setzen</button></div>`
+    :(anim&&gk.length&&!G.done?`<div class="gsr"><button class="gs gout"${dl} tabindex="-1" aria-hidden="true"><i>✓</i>Grüne setzen</button></div>`:'');
+  return '<div class="kb">'+gbtn+rows.map(r=>'<div class="kr">'+[...r].map(c=>c==='#'?'<button class="k w" data-a="key" data-k="enter" aria-label="Eingabe">↵</button>':c==='$'?'<button class="k w" data-a="key" data-k="back" aria-label="Löschen">⌫</button>':`<button class="k ${st[c]||''}" data-a="key" data-k="${c}">${c}</button>`).join('')+'</div>').join('')+'</div>';
 }
 function emojiShare(G){ return G.guesses.map(w=>[...evaluate(w,G.word)].map(s=>s==='c'?'🟩':s==='p'?'🟨':'⬛').join('')).join('\n'); }
 function viewStart(){
@@ -378,6 +399,7 @@ function viewSettings(){
   <div style="margin-top:22px;font-size:16px;font-weight:800">Design</div><div class="muted sm" style="margin:2px 0 10px">Wähle den Look, der dir gefällt. Gilt für dieses Gerät.</div>
   <div class="grid2">${th}</div>
   <button class="li" data-a="go" data-v="guide" style="margin-top:22px;border:var(--card-bd);border-radius:12px;padding:0 14px;min-height:52px"><b>Anleitung</b>${ICON.chev}</button>
+  ${(!STANDALONE&&API_URL)?`<button class="li" data-a="install" style="margin-top:12px;border:var(--card-bd);border-radius:12px;padding:0 14px;min-height:52px"><b>Auf Home-Bildschirm legen</b>${ICON.chev}</button>`:''}
   <h2 class="s">Sicherung</h2>
   <div class="muted sm">Dein Gerät merkt sich dich per Zufalls-Kennung. Mit der Sicherung ziehst du auf ein anderes Gerät um, ohne als neue Person zu zählen.</div>
   <div style="display:flex;gap:10px;margin-top:10px"><button class="btn ghost sm" data-a="export">Kopieren</button><button class="btn ghost sm" data-a="import-toggle">Einfügen</button></div>
@@ -485,7 +507,8 @@ function viewPerson(){
 function render(){
   const app=document.getElementById('app'); const sc=app.scrollTop; let h='';
   const v=V.view;
-  h = v==='start'?viewStart(): v==='game'?viewGame(): v==='settings'?viewSettings(): v==='guide'?viewGuide(): v==='challenge'?viewChallenge(): v==='accept'?viewAccept(): v==='results'?viewResults(): v==='person'?viewPerson(): viewStart();
+  h = v==='start'?viewStart(): v==='game'?viewGame(): v==='settings'?viewSettings(): v==='guide'?viewGuide(): v==='challenge'?viewChallenge(): v==='accept'?viewAccept(): v==='adopt'?viewAdopt(): v==='prehome'?viewPrehome(): v==='install'?viewInstall(): v==='results'?viewResults(): v==='person'?viewPerson(): viewStart();
+  if (v!=='install' && v!=='adopt') stripX();
   app.innerHTML=h; if (V._ea) setTimeout(()=>{ V._ea=false; },500); app.scrollTop = (v==='game')?0:sc;
   if (V.revealRow>=0) setTimeout(()=>{ V.revealRow=-1; },1700);
 }
@@ -495,9 +518,15 @@ const NAV = {};
 document.addEventListener('click', e=>{
   const el=e.target.closest('[data-a]'); if(!el) return; const a=el.dataset.a;
   if (a==='key') return key(el.dataset.k);
+  if (a==='install'){ V.view='install'; makeCode(); return; }
+  if (a==='install-new'){ makeCode(); return; }
+  if (a==='adopt'){ const c=(document.getElementById('xc').value||'').replace(/\D/g,''); if(c.length!==6){ V.xmsg='Bitte gib den 6-stelligen Code ein.'; V.xcode=c; return render(); } return adoptCode(c); }
+  if (a==='adopt-skip'){ S.homeDone=true; save(); stripX(); V.view='start'; V.xmsg=''; handleIncoming(); return render(); }
+  if (a==='prehome-skip'){ S.homeSkip=true; save(); V.view='start'; handleIncoming(); return render(); }
+  if (a==='greens'){ const G=g(); if(!G||G.done||V.end) return; const gm=greenMap(G); let c=V.cur; for(const [i,ch] of Object.entries(gm)) c=c.slice(0,+i)+ch+c.slice(+i+1); V.cur=c; const n=c.indexOf(' '); V.pos=n>=0?n:4; return render(); }
   if (a==='slot'){ if(g()&&!g().done&&!V.end){ V.pos=+el.dataset.i; render(); } return; }
   if (a==='go'){ V.view=el.dataset.v; if(V.view==='results') V.rtab=V.rtab||0; V.aliasEdit=false; if(V.view==='challenge') V.link=''; render(); if(V.view==='results'||V.view==='challenge') syncAll(true).then(()=>render()); return; }
-  if (a==='back'){ V.view = (V.view==='guide')?'settings':'start'; V.end=null; return render(); }
+  if (a==='back'){ V.view = (V.view==='guide'||V.view==='install')?'settings':'start'; V.end=null; return render(); }
   if (a==='home'){ V.view='start'; V.end=null; if (g()&&g().mode==='chal'&&g().done) S.game=null; return render(); }
   if (a==='mode'){ S.modus=+el.dataset.i?'endless':'daily'; save(); return render(); }
   if (a==='play'){ if (g()&&!g().done&&g().mode==='chal'){ V.view='game'; return render(); } if (S.modus==='endless' && g() && g().mode==='endless' && !g().done){ V.view='game'; return render(); } return S.modus==='endless'?startEndless():startDaily(); }
@@ -558,12 +587,66 @@ function handleIncoming(){
 window.addEventListener('hashchange', ()=>{ if(handleIncoming()) render(); });
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && API_URL && Date.now()-S.last>60000) syncAll(true).then(()=>{ if(['results','person','challenge'].includes(V.view)) render(); }); });
 
+// ====== Umzug auf den Home-Bildschirm ======
+const XFER_URL = API_URL.replace(/\/sync$/,'/xfer');
+const xparam=()=>{ const m=location.search.match(/[?&]x=(\d{6})(?:&|$)/); return m?m[1]:''; };
+const stripX=()=>{ if(/[?&]x=/.test(location.search)) history.replaceState(null,'',location.pathname+location.hash); };
+const isNewbie=()=>!S.name && !Object.keys(S.chal).length && !Object.keys(S.daily).length && !(S.hist&&S.hist.length);
+async function xfer(body){ const r=await fetch(XFER_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)}); return r.json(); }
+async function makeCode(){
+  V.xcodeOut=''; V.xmsg='';
+  if(!API_URL){ V.xmsg='Der Ergebnis-Server ist nicht eingerichtet. Nutze stattdessen die Sicherung in den Einstellungen.'; return render(); }
+  render();
+  try{ const r=await xfer({put:JSON.stringify(S)}); if(!r.code) throw 0; V.xcodeOut=r.code; history.replaceState(null,'',location.pathname+'?x='+r.code); }
+  catch(e){ V.xmsg='Code konnte nicht erstellt werden. Prüfe die Verbindung und versuche es noch einmal.'; }
+  if (V.view==='install') render();
+}
+async function adoptCode(code){
+  V.xmsg='Wird geladen…'; V.xcode=code; render();
+  try{
+    const r=await xfer({get:code});
+    if(!r.blob){ V.xmsg=r.error==='rate'?'Zu viele Versuche. Bitte warte ein paar Minuten.':'Code unbekannt oder abgelaufen.'; return render(); }
+    const o=JSON.parse(r.blob); if(!o.pid||!o.chal) throw 0;
+    S=Object.assign(load(),o); S.homeDone=true; save(); applyTheme(); stripX(); V.xmsg=''; V.view='start';
+    if(!handleIncoming()) toast('Übernommen'); render(); syncAll(true).then(()=>render());
+  }catch(e){ V.xmsg='Das hat nicht geklappt. Prüfe die Verbindung und den Code.'; render(); }
+}
+function viewAdopt(){
+  return `${hdr('','Willkommen')}
+  <p style="margin:22px 0 0;font-size:16px;line-height:1.45">Hast du Worte schon in Safari gespielt?</p>
+  <p class="muted" style="margin:8px 0 0;font-size:14px;line-height:1.45">Dann gib hier den Code ein, den die App dort unter Einstellungen → Auf Home-Bildschirm legen angezeigt hat. Alles kommt mit.</p>
+  <input id="xc" class="txt" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6-stelliger Code" value="${esc(V.xcode||'')}" style="margin-top:16px;text-align:center;font-size:22px;letter-spacing:.2em">
+  <div class="c sm" style="min-height:22px;margin-top:8px;color:var(--muted)">${esc(V.xmsg||'')}</div>
+  <button class="btn" data-a="adopt" style="margin-top:6px">Übernehmen</button>
+  <button class="btn ghost" data-a="adopt-skip" style="margin-top:12px">Ich bin neu hier</button>`;
+}
+function viewPrehome(){
+  return `${hdr('','Erst auf den Home-Bildschirm')}
+  <p style="margin:22px 0 0;font-size:16px;line-height:1.45">Damit deine Ergebnisse bei der App bleiben, lege Worte zuerst auf den Home-Bildschirm und öffne es von dort.</p>
+  <div class="ref st" style="margin-top:16px"><div><b>1</b><span style="flex:1">Tippe in Safari auf Teilen (Symbol mit Pfeil nach oben).</span></div><div><b>2</b><span style="flex:1">Wähle „Zum Home-Bildschirm“.</span></div><div><b>3</b><span style="flex:1">Öffne Worte über das neue Symbol. Die Herausforderung ist dann dabei. Falls nicht, tippe den Link in der Nachricht noch einmal an.</span></div></div>
+  <button class="btn ghost" data-a="prehome-skip" style="margin-top:22px">Trotzdem im Browser spielen</button>`;
+}
+function viewInstall(){
+  const code=V.xcodeOut;
+  return `${hdr(backBtn(),'Auf Home-Bildschirm legen')}
+  <p class="muted" style="margin:18px 0 0;font-size:14px;line-height:1.45">Die App auf dem Home-Bildschirm hat in iOS einen eigenen Speicher. Mit diesem Code kommt dein Stand (Name, Statistik, Herausforderungen) dorthin mit.</p>
+  ${code?`<div style="font-size:44px;font-weight:800;letter-spacing:.14em;text-align:center;margin:22px 0 4px">${code}</div><div class="c muted sm">Gilt 30 Minuten und nur einmal.</div>`:`<div class="c muted" style="margin:30px 0;line-height:1.45">${esc(V.xmsg||'Code wird erstellt …')}</div>`}
+  <div class="ref st" style="margin-top:20px"><div><b>1</b><span style="flex:1">Tippe in Safari auf Teilen (Pfeil nach oben).</span></div><div><b>2</b><span style="flex:1">Wähle „Zum Home-Bildschirm“.</span></div><div><b>3</b><span style="flex:1">Öffne Worte über das neue Symbol und gib den Code ein. Oft ist er schon eingetragen.</span></div></div>
+  <button class="btn ghost sm" data-a="install-new" style="margin-top:18px;flex:none;width:100%">Neuen Code erzeugen</button>`;
+}
+
 // ====== Start ======
 S=load(); save(); applyTheme();
 // laufendes Spiel wiederherstellen (nicht beendete Herausforderung)
 if (S.game && S.game.mode==='chal' && !S.game.done){ /* Fortsetzen über „Spielen“ */ }
 else if (S.game && S.game.mode==='endless' && S.game.done) S.game=null;
-handleIncoming(); render();
+{
+  const xc=xparam();
+  if (API_URL && IOS && STANDALONE && isNewbie() && !S.homeDone){ V.view='adopt'; if(xc){ V.xcode=xc; render(); adoptCode(xc); } }
+  else if (IOS && !STANDALONE && parseLink() && isNewbie() && !S.homeSkip){ V.view='prehome'; }
+  else { if(xc) stripX(); handleIncoming(); }
+}
+render();
 if (API_URL) syncAll(true).then(()=>{ if(['results','person','challenge'].includes(V.view)) render(); });
 window.__worte = {S:()=>S, V:()=>V, key, render, evaluate, dailyWord, streaks, agg, personData, LOESUNG, ERLAUBT, makeLink, parseLink, startEndless, startDaily, submit};
 </script>
