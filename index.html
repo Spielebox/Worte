@@ -45,6 +45,10 @@ button{cursor:pointer}
 .gs{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border:0;border-radius:var(--key-r);background:var(--kc-bg);color:var(--kc-fg);box-shadow:var(--key-sh);font:700 14px var(--font)}
 .gs i{font-style:normal;width:20px;height:20px;border-radius:4px;background:var(--kc-fg);color:var(--kc-bg);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
 .gin{animation:gin .24s ease-out both}.gout{animation:gout .24s ease-in both;pointer-events:none}
+#upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:50;display:flex;align-items:center;gap:12px;background:var(--btn-bg);color:var(--btn-fg);border-radius:var(--btn-r);padding:10px 12px 10px 16px;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:updin .35s ease-out}
+#upd span{flex:1;font-weight:700;font-size:14px}
+#upd button{border:0;border-radius:6px;background:var(--bg);color:var(--text);font:700 14px var(--font);height:34px;padding:0 14px}
+@keyframes updin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
 @keyframes gin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes gout{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px)}}
 .gs:disabled{opacity:.4;box-shadow:none}
@@ -76,6 +80,7 @@ textarea.txt{height:90px;padding:10px 14px;font-size:13px}
 .logo .t{width:52px;font-size:28px;text-transform:uppercase}
 .toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;z-index:9;max-width:90%;text-align:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.rk{display:flex;align-items:center;gap:12px;background:var(--card-bg);border:var(--card-bd);border-radius:12px;padding:12px;margin-top:8px}.rk.me{border:2px solid var(--ok)}.rk.dim{opacity:.6}
 .stat{background:var(--card-bg);border:var(--card-bd);border-radius:12px;padding:12px}
 .stat .l{font-size:12px;color:var(--muted);font-weight:600}.stat .v{font-size:24px;font-weight:800;margin-top:4px}.stat .u{font-size:12px;color:var(--muted)}
 .bar{display:flex;align-items:center;gap:10px;height:28px;flex:none}.bar i{width:16px;text-align:center;font-style:normal;font-size:13px;font-weight:700;color:var(--muted)}.bar div{flex:1}.bar b{display:flex;align-items:center;justify-content:flex-end;padding-right:6px;height:20px;border-radius:5px;background:var(--c-bg);color:var(--c-fg);font-size:12px;min-width:24px}
@@ -89,6 +94,10 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp td,table.
 .end.ea .pn{animation:eup .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes efade{from{opacity:0}to{opacity:1}}
 @keyframes eup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sb{position:relative;border-radius:12px;background:linear-gradient(135deg,#f0c34a,#e08a2b);color:#2b2b2b;padding:14px 16px;text-align:center;overflow:hidden;flex:none}
+.sb>div{position:relative;z-index:2}.sb .sn{font-size:30px;font-weight:800;line-height:1}.sb .st{font-weight:800;font-size:16px;margin-top:2px}.sb .ss{font-size:13px;margin-top:2px;opacity:.8}
+.sb i{position:absolute;border-radius:2px;opacity:0;animation:conf .6s ease-out both}
+@keyframes conf{from{opacity:0;transform:translateY(-14px) scale(.6)}to{opacity:.9}}
 .end .pn{width:100%;max-width:480px;background:var(--bg);border-radius:18px 18px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:92%;overflow:auto;border-top:var(--card-bd)}
 .mini{display:grid;grid-template-columns:repeat(5,22px);gap:3px;justify-content:center}.mini .t{width:22px;border-width:0;border-radius:3px;font-size:0}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;height:22px}
@@ -247,6 +256,7 @@ function mergeSync(res){
     if (c.role==='sent' && e.results){ c.results=e.results; e.results.forEach(r=>addPerson(r.pid,r.name)); }
     if (c.role==='recv') addPerson(c.spid, e.sname||c.sname);
   }
+  (res.friends||[]).forEach(f=>addPerson(f.pid,f.name));
   for (const [pid,o] of Object.entries(res.daily||{})){ addPerson(pid,o.name); S.dailyCmp[pid]=o; }
 }
 
@@ -255,6 +265,11 @@ function b64e(o){ const b=new TextEncoder().encode(JSON.stringify(o)); let s='';
 function b64d(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; const bin=atob(s), b=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) b[i]=bin.charCodeAt(i); return JSON.parse(new TextDecoder().decode(b)); }
 function wshift(word,cid,dir){ return [...word].map((ch,i)=>{ const k=cid.charCodeAt(i%cid.length)%26; return String.fromCharCode(97+((ch.charCodeAt(0)-97+dir*k+26*50)%26)); }).join(''); }
 function makeLink(c){ const o={c:c.cid,k:c.kind==='duel'?'d':'p',w:wshift(c.word,c.cid,1),n:S.name,p:S.pid}; return location.origin+location.pathname+'#c='+b64e(o); }
+function friendLink(){ return location.origin+location.pathname+'#f='+b64e({p:S.pid,n:S.name}); }
+function parseFriend(){
+  const m=location.hash.match(/^#f=([\w-]+)$/); if(!m) return null;
+  try { const o=b64d(m[1]); if(!o.p) return null; return {spid:String(o.p), sname:String(o.n||'')}; } catch(e){ return null; }
+}
 function parseLink(){
   const m=location.hash.match(/^#c=([\w-]+)$/); if(!m) return null;
   try { const o=b64d(m[1]); if(!o.c||!o.w||!o.p) return null; return {cid:String(o.c), kind:o.k==='d'?'duel':'puzzle', word:wshift(String(o.w),String(o.c),-1), sname:String(o.n||''), spid:String(o.p)}; } catch(e){ return null; }
@@ -262,6 +277,7 @@ function parseLink(){
 
 // ====== Spiel ======
 const VERSION='1.4';
+const BUILD='2026121320483714bd';
 const EMPTY='     ';
 let V = {view:'start', tab:0, rtab:0, person:null, cur:'     ',pos:0, shake:false, end:null, link:'', pick:null, own:'', tabRes:0, inc:null, aliasEdit:false, revealRow:-1};
 const g = () => S.game;
@@ -356,11 +372,20 @@ function viewStart(){
   <div style="margin-top:${S.name?24:48}px;display:flex;flex-direction:column;align-items:center">${logo()}<p class="muted" style="margin:14px 0 0;font-size:15px">in sechs Versuchen raten</p></div>
   <div style="margin-top:40px;font-size:14px;font-weight:700;margin-bottom:8px">Modus</div>
   ${seg(['Tageswort','Endlos'],sIdx,'mode')}
-  <div class="muted sm" style="margin-top:8px;min-height:36px">${sIdx?'Zufälliges Wort, beliebig oft.':dailyInfo()}</div>
+  ${sIdx?'<div class="muted sm" style="margin-top:8px;min-height:36px">Zufälliges Wort, beliebig oft.</div>':dayCard()}
   <div style="margin-top:16px"><button class="btn" data-a="play">Spielen</button></div>
   <div class="rowb" style="display:flex;gap:12px;margin-top:12px"><button class="btn ghost" data-a="go" data-v="challenge">Herausfordern</button><button class="btn ghost" data-a="go" data-v="results">Ergebnisse</button></div>
   ${API_URL?'':'<p class="muted sm c" style="margin-top:24px">Ergebnis-Server nicht eingerichtet: Herausforderungen und Vergleiche brauchen ihn.</p>'}
   <p class="muted c" style="font-size:12px;margin:28px 0 8px;opacity:.7">Version ${VERSION}</p>`;
+}
+function dayCard(){
+  const e=S.daily[today()], st=streaks();
+  const tile=(c)=>`<span style="width:20px;height:20px;border-radius:4px;box-sizing:border-box;background:${c==='_'?'transparent':c==='c'?'var(--c-bg)':c==='p'?'var(--p-bg)':'var(--x-bg)'};border:2px solid ${c==='_'?'rgba(183,211,220,.55)':'transparent'}"></span>`;
+  let pat='_____', t1='Tageswort wartet', t2='Heute noch nicht gespielt', chk='';
+  if (e && e.done){ const G=e.guesses||[]; pat=G.length?[...evaluate(G[G.length-1],dailyWord(today()))].join(''):'_____'; t1=e.solved?'Heute gelöst':'Heute nicht gelöst'; t2=e.solved?`in ${e.attempts} Versuchen`:'Alle 6 Versuche genutzt'; if(e.solved) chk='<span style="color:var(--c-bg);font-size:22px;font-weight:800">✓</span>'; }
+  else if (e){ t1='Tageswort angefangen'; t2=`${(e.guesses||[]).length} Versuche, mach weiter`; }
+  if (st.cur>0) t2+=` · Serie: ${st.cur}`;
+  return `<div class="card" style="display:flex;align-items:center;gap:14px;margin-top:8px"><div style="display:flex;gap:3px;flex:none">${[...pat].map(tile).join('')}</div><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px">${t1}</div><div class="muted sm">${t2}</div></div>${chk}</div>`;
 }
 function dailyInfo(){ const e=S.daily[today()]; if(e&&e.done) return e.solved?`Heute gelöst in ${e.attempts} Versuchen.`:'Heute nicht gelöst.'; if(e) return 'Angefangen, mach weiter.'; return 'Ein Wort pro Tag, für alle gleich.'; }
 function viewGame(){
@@ -370,6 +395,15 @@ function viewGame(){
   <div style="margin-top:12px">${boardHTML(G)}</div>${kbHTML(G)}${V.end?endHTML(G):''}`;
 }
 function miniGrid(G){ return `<div class="mini">${G.guesses.map(w=>[...evaluate(w,G.word)].map(s=>`<div class="t ${s}"></div>`).join('')).join('')}</div>`; }
+const MILES={3:'Guter Start.',7:'Eine ganze Woche!',14:'Zwei Wochen am Stück.',30:'Ein ganzer Monat!',50:'Fünfzig Tage, stark.',100:'Hundert Tage!',200:'Zweihundert Tage, wow.',365:'Ein ganzes Jahr!'};
+function streakBanner(G){
+  if (G.mode!=='daily'||!G.solved||G.date!==today()) return '';
+  const n=streaks().cur; if(!MILES[n]) return '';
+  let r=n*977, rnd=()=>{ r=(r*1103515245+12345)&0x7fffffff; return r/0x7fffffff; };
+  const cols=['#2f7d49','#14485a','#fff','#b3382c','#2f6fb5'];
+  const conf=Array.from({length:30},(_,i)=>{ const left=rnd()<.5?2+rnd()*20:78+rnd()*20; return `<i style="left:${left.toFixed(0)}%;top:${(6+rnd()*78).toFixed(0)}%;width:${(5+rnd()*4).toFixed(0)}px;height:${(5+rnd()*4).toFixed(0)}px;background:${cols[i%5]};transform:rotate(${(rnd()*90).toFixed(0)}deg);animation-delay:${(rnd()*.5).toFixed(2)}s"></i>`; }).join('');
+  return `<div class="sb"><div class="sn">${n}</div><div class="st">Tage in Folge gelöst!</div><div class="ss">${MILES[n]}</div>${conf}</div>`;
+}
 function endHTML(G){
   const ok=G.solved, wordRow=`<div class="row" style="width:min(100%,300px);margin:0 auto">${[...G.word].map((c,i)=>`<div class="t ${ok?'c':'x'}" style="font-size:26px">${c}</div>`).join('')}</div>`;
   let body='';
@@ -386,7 +420,7 @@ function endHTML(G){
   } else {
     body=`${miniGrid(G)}<button class="btn" data-a="next">Nächstes Wort</button><button class="btn ghost" data-a="duel-now">Damit herausfordern</button><button class="btn ghost" data-a="home">Menü</button>`;
   }
-  return `<div class="end${V._ea?' ea':''}"><div class="pn">${head}${body}</div></div>`;
+  return `<div class="end${V._ea?' ea':''}"><div class="pn">${streakBanner(G)}${head}${body}</div></div>`;
 }
 function chalSender(cid){ const c=S.chal[cid]; return c? (S.alias[c.spid]||c.sname||'jemand') : 'jemand'; }
 
@@ -414,6 +448,7 @@ function viewGuide(){
   ${sec('Lösungswörter',[['Nomen','Ja, in der Grundform, einige Mehrzahlformen.'],['Verben','Ja, Grundformen und häufige Formen.'],['Adjektive','Ja'],['Adverbien','Ja, nur eine kleine Auswahl.'],['Pronomen, Präpositionen, Artikel','Nein'],['Zahlwörter','Nein'],['Namen, Abkürzungen','Nein'],['Fremdwörter','Nur im Alltag geläufige, keine Fachbegriffe.']])}
   ${sec('Eingaben (Raten)',[['Erlaubt','Alle Wörter der Wörterliste, auch gebeugte Formen, Pronomen, Präpositionen, Artikel und Zahlwörter.'],['Nicht erlaubt','Namen, Abkürzungen und Wörter, die nicht in der Liste stehen.'],['Ungültig','Das Wort wird abgelehnt und kostet keinen Versuch.']])}
   ${sec('Wörterlisten',[['Lösungen',`Etwa ${Math.round(LOESUNG.length/100)*100} Wörter. Daraus wird das gesuchte Wort gezogen.`],['Eingaben',`Etwa ${Math.round(ERLAUBT.size/100)*100} Wörter. Die Lösungen sind darin enthalten.`]])}
+  ${sec('Freunde und Rangliste',[['Verbinden','Unter Ergebnisse, Vergleiche, Freund verbinden gibt es einen Link. Wer ihn öffnet, ist mit dir verbunden, ohne Herausforderung.'],['Rangliste','Sortiert nach Ø Versuche beim Tageswort, nur Tage, an denen beide gespielt haben, mindestens 3 Tage.'],['Serie','Gelöste Tage in Folge. Bei 3, 7, 14, 30, 50, 100 und mehr gibt es einen Glückwunsch.']])}
   ${sec('Herausforderung',[['Link','Das Wort steckt im Link. Es gibt kein Konto und keine Anmeldung.'],['Ergebnis','Kommt nach dem Spiel automatisch zurück zu dir.'],['Name','Jeder gibt seinen Namen einmal selbst ein. Du kannst fremde Namen nur bei dir umbenennen.'],['Gleicher Name','Zwei Personen mit gleichem Namen erscheinen als Mia und Mia (2).'],['Duell','Du schickst ein Wort, das du selbst gespielt hast. Es zählt, sobald ihr beide es gespielt habt, auch wenn jemand es nicht gelöst hat (dann 6 Versuche). Offene Duelle zählen noch nicht.'],['Rätsel','Du schickst ein selbst getipptes Wort. Es wird getrennt gezählt und nicht verglichen.'],['Versuche sehen','Den Stand des anderen siehst du erst, wenn du selbst fertig bist.'],['Tageswort','Für alle gleich. Du vergleichst dich damit automatisch mit den Personen in deiner Liste; es zählt, sobald beide den Tag gespielt haben. Dein Stand erscheint erst, wenn du selbst fertig bist.'],['Wertung','Pro Person: gelöst, Ø Versuche pro Runde und Versuche gesamt.'],['Statistik','Unter Ergebnisse: deine Tageswort-Zahlen mit Serie und Verteilung der Versuche.'],['Neues Gerät','Wer Browserdaten löscht oder ein neues Gerät nutzt, zählt als neue Person (außer er nutzt die Sicherung).']])}</div>`;
 }
 function sentList(){
@@ -469,8 +504,27 @@ function viewAccept(){
   ${I.kind==='duel'?`<div class="muted sm" style="margin-top:14px">${esc(I.sname||'Der Absender')} hat das Wort selbst gespielt. Die Versuche siehst du, sobald du fertig bist.</div>`:''}
   <div style="margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:12px"><button class="btn" data-a="accept-go">Los geht’s</button><button class="btn ghost" data-a="home">Mein eigenes Spiel starten</button></div>`;
 }
+function viewFriend(){
+  if (!S.name) return `${hdr(backBtn(),'Freund verbinden')}<p class="muted" style="margin:18px 0 0;line-height:1.45">Trage zuerst in den Einstellungen deinen Namen ein, damit dich andere erkennen.</p><button class="btn" data-a="go" data-v="settings" style="margin-top:18px">Zu den Einstellungen</button>`;
+  V.link=friendLink();
+  return `${hdr(backBtn(),'Freund verbinden')}
+  <p class="muted" style="margin:18px 0 0;font-size:14px;line-height:1.45">Schicke diesen Link einer Person. Öffnet sie ihn, seid ihr verbunden: Ihr vergleicht euer Tageswort und seht euch in der Rangliste. Eine Herausforderung ist dafür nicht nötig.</p>
+  <div class="card" style="margin-top:14px"><div class="muted sm" style="font-weight:600">Dein Freundeslink</div><div style="font-size:14px;font-weight:600;margin-top:2px;word-break:break-all">${esc(V.link)}</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost sm" data-a="copy">Kopieren</button><button class="btn ghost sm" data-a="shareFriend">Teilen</button></div></div>
+  <p class="muted sm" style="margin-top:12px;line-height:1.4">Der Link ist dauerhaft gültig. Du kannst ihn mehreren Personen schicken.</p>`;
+}
+function viewFriendAcc(){
+  const F=V.fr||{};
+  return `${hdr('','',' ')}<div class="c" style="margin-top:6px">${logo(40)}</div>
+  <div class="c muted" style="margin-top:34px;font-size:15px;font-weight:600">${esc(F.sname||'Jemand')} möchte sich mit dir verbinden</div>
+  <h2 class="c" style="margin:6px 0 0;font-size:26px;font-weight:800">Tageswort vergleichen</h2>
+  <p class="c muted" style="margin:12px 0 0;font-size:14px;line-height:1.45">Ihr seht euch gegenseitig in der Rangliste und beim Tageswort-Vergleich.</p>
+  <label for="gn" style="margin-top:28px;font-size:16px;font-weight:800">Wie heißt du?</label>
+  <input id="gn" class="txt" maxlength="24" value="${esc(S.name)}" style="margin-top:8px" autocomplete="off">
+  <div class="muted sm" style="margin-top:6px">${esc(F.sname||'Die Person')} sieht diesen Namen. Du gibst ihn nur einmal ein.</div>
+  <div style="margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:12px"><button class="btn" data-a="friend-go">Verbinden</button><button class="btn ghost" data-a="home">Nicht jetzt</button></div>`;
+}
 function viewResults(){
-  return `${hdr(backBtn(),'Ergebnisse')}<div style="margin-top:14px">${seg(['Meine Statistik','Vergleiche'],V.rtab,'rtab')}</div>${V.rtab===0?statsHTML():listHTML()}`;
+  return `${hdr(backBtn(),'Ergebnisse')}<div style="margin-top:14px">${seg(['Statistik','Vergleiche','Rangliste'],V.rtab,'rtab')}</div>${V.rtab===0?statsHTML():V.rtab===1?listHTML():rankHTML()}`;
 }
 function statsHTML(){
   const l=dailyList(), a=agg(l), st=streaks(); const dist=[0,0,0,0,0,0,0]; l.forEach(x=>{ if(x.solved) dist[x.attempts-1]++; else dist[6]++; });
@@ -481,9 +535,28 @@ function statsHTML(){
   <h2 class="s">Verteilung der Versuche</h2>${dist.map((v,i)=>`<div class="bar"><i>${i<6?i+1:'–'}</i><div><b style="width:${Math.max(6,Math.round(100*v/mx))}%;${i===6?'background:var(--x-bg);color:var(--x-fg)':''}">${v}</b></div></div>`).join('')}
   <p class="muted sm" style="line-height:1.4">Ø = Versuche gesamt geteilt durch gespielte Tage. „–“ = nicht gelöst, zählt als 6 Versuche. Ein ausgelassener Tag unterbricht die Serie.</p>`;
 }
+function rankHTML(){
+  const per=V.rper==null?1:V.rper, t=dayNum(today()), minD=per===0?t-6:per===1?t-29:-1e9;
+  const mine=Object.entries(S.daily).filter(([d,v])=>v.done&&dayNum(d)>=minD);
+  const mk=(name,list,me,pid)=>{ const n=list.length, sv=list.filter(x=>x.solved).length, tot=list.reduce((a,x)=>a+x.attempts,0); return {name,me,pid,n,sv,avg:n?tot/n:9}; };
+  const rows=[mk((S.name||'Du')+' (du)',mine.map(([d,v])=>v),true,'')];
+  for (const p of allPeople()){ if(S.cmpOff[p]) continue; const dc=(S.dailyCmp[p]&&S.dailyCmp[p].days)||{}; const l=mine.filter(([d,v])=>dc[d]).map(([d,v])=>dc[d]); if(l.length) rows.push(mk(personName(p),l,false,p)); }
+  const ok=rows.filter(r=>r.n>=3).sort((a,b)=>a.avg-b.avg||b.sv-a.sv||b.n-a.n), few=rows.filter(r=>r.n<3);
+  let rank=0, prev=null; ok.forEach((r,i)=>{ if(!prev||prev.avg!==r.avg||prev.sv!==r.sv) rank=i+1; r.rank=rank; prev=r; });
+  const medal={1:'#f0c34a',2:'#c9ced3',3:'#d08a4a'}, total=mine.length;
+  const row=r=>{ const m=r.rank&&r.rank<=3&&r.n>=3?medal[r.rank]:null; const rk=r.rank?(m?`<span style="width:30px;height:30px;border-radius:50%;background:${m};color:#2b2b2b;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">${r.rank}</span>`:`<span style="width:30px;text-align:center;font-weight:800;color:var(--muted);flex:none">${r.rank}</span>`):'<span style="width:30px;flex:none"></span>';
+    return `<div class="rk${r.me?' me':''}${r.rank?'':' dim'}">${rk}<div style="flex:1;min-width:0"><div style="font-weight:800">${esc(r.name)}</div><div class="muted sm">${r.n} von ${total} Tagen · ${r.sv} gelöst</div></div><div style="text-align:right;flex:none"><div style="font-size:22px;font-weight:800">${r.n?'Ø '+fmt1(r.avg):'–'}</div><div class="muted" style="font-size:11px">Versuche</div></div></div>`; };
+  const lab=['Letzte 7 Tage','Letzte 30 Tage','Gesamt'][per];
+  return `<div style="margin-top:12px">${seg(['Woche','Monat','Gesamt'],per,'rper')}</div>
+  <p class="muted sm c" style="margin:10px 0 0">${lab} · nur Personen, mit denen du vergleichst</p>
+  ${ok.map(row).join('')}
+  ${few.length?`<p class="muted sm" style="margin:14px 0 0">Noch zu wenige gemeinsame Tage (mindestens 3):</p>${few.map(row).join('')}`:''}
+  ${allPeople().length?'':`<div class="card sm" style="margin-top:14px;line-height:1.45">Verbinde dich unter „Vergleiche“ mit Freunden, dann erscheint hier die Rangliste.</div>`}
+  <p class="muted sm" style="line-height:1.4;margin-top:12px">Sortiert nach Ø Versuche. Es zählen nur Tage, an denen ihr beide gespielt habt. Nicht gelöst zählt als 6 Versuche.</p>`;
+}
 function listHTML(){
   const ps=allPeople();
-  return `<p class="muted sm c" style="margin:12px 0 0">Dein Stand mit jeder Person.</p><h2 class="s" style="margin-top:14px">Personen</h2>`+
+  return `<button class="btn ghost sm" data-a="go" data-v="friend" style="margin-top:14px;flex:none;width:100%">Freund verbinden</button><p class="muted sm c" style="margin:12px 0 0">Dein Stand mit jeder Person.</p><h2 class="s" style="margin-top:14px">Personen</h2>`+
   (ps.length? ps.map(p=>{ const d=personData(p); return `<button class="li" data-a="person" data-p="${p}" style="min-height:68px"><span><div class="a">${esc(personName(p))}</div><div class="b">Duelle ${d.duels.length} · Tageswort ${d.daily.length} Tage · Rätsel ${d.puz.me.length+d.puz.they.length}</div></span>${ICON.chev}</button>`; }).join('') : '<div class="muted sm">Noch niemand. Sobald jemand deine Herausforderung spielt oder du eine annimmst, erscheint die Person hier.</div>')+
   `<div class="card sm" style="margin-top:16px;line-height:1.45">Duell und Tageswort zählen, sobald ihr beide gespielt habt, auch bei „nicht gelöst“ (6 Versuche). Offenes zählt noch nicht. Rätsel laufen getrennt und ohne Vergleich.</div>`+
   (API_URL?'<button class="btn ghost sm" style="margin-top:12px;flex:none;width:100%" data-a="refresh">Aktualisieren</button>':'');
@@ -507,7 +580,7 @@ function viewPerson(){
 function render(){
   const app=document.getElementById('app'); const sc=app.scrollTop; let h='';
   const v=V.view;
-  h = v==='start'?viewStart(): v==='game'?viewGame(): v==='settings'?viewSettings(): v==='guide'?viewGuide(): v==='challenge'?viewChallenge(): v==='accept'?viewAccept(): v==='adopt'?viewAdopt(): v==='prehome'?viewPrehome(): v==='install'?viewInstall(): v==='results'?viewResults(): v==='person'?viewPerson(): viewStart();
+  h = v==='start'?viewStart(): v==='game'?viewGame(): v==='settings'?viewSettings(): v==='guide'?viewGuide(): v==='challenge'?viewChallenge(): v==='accept'?viewAccept(): v==='friend'?viewFriend(): v==='friendacc'?viewFriendAcc(): v==='adopt'?viewAdopt(): v==='prehome'?viewPrehome(): v==='install'?viewInstall(): v==='results'?viewResults(): v==='person'?viewPerson(): viewStart();
   if (v!=='install' && v!=='adopt') stripX();
   app.innerHTML=h; if (V._ea) setTimeout(()=>{ V._ea=false; },500); app.scrollTop = (v==='game')?0:sc;
   if (V.revealRow>=0) setTimeout(()=>{ V.revealRow=-1; },1700);
@@ -518,6 +591,9 @@ const NAV = {};
 document.addEventListener('click', e=>{
   const el=e.target.closest('[data-a]'); if(!el) return; const a=el.dataset.a;
   if (a==='key') return key(el.dataset.k);
+  if (a==='reload'){ try{ navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update())); }catch(e){} location.reload(); return; }
+  if (a==='shareFriend'){ if(navigator.share) navigator.share({title:'Worte',text:'Verbinde dich mit mir bei Worte!',url:V.link}).catch(()=>{}); else { navigator.clipboard&&navigator.clipboard.writeText(V.link); toast('Link kopiert'); } return; }
+  if (a==='friend-go'){ const nm=document.getElementById('gn').value.trim(); if(!nm){ toast('Bitte gib deinen Namen ein'); return; } S.name=nm.slice(0,24); const F=V.fr; addPerson(F.spid,F.sname); queueAdd({friend:{to:F.spid}}); save(); V.view='results'; V.rtab=1; V.fr=null; render(); toast('Verbunden mit '+personName(F.spid)); syncAll(true).then(()=>render()); return; }
   if (a==='install'){ V.view='install'; makeCode(); return; }
   if (a==='install-new'){ makeCode(); return; }
   if (a==='adopt'){ const c=(document.getElementById('xc').value||'').replace(/\D/g,''); if(c.length!==6){ V.xmsg='Bitte gib den 6-stelligen Code ein.'; V.xcode=c; return render(); } return adoptCode(c); }
@@ -526,7 +602,7 @@ document.addEventListener('click', e=>{
   if (a==='greens'){ const G=g(); if(!G||G.done||V.end) return; const gm=greenMap(G); let c=V.cur; for(const [i,ch] of Object.entries(gm)) c=c.slice(0,+i)+ch+c.slice(+i+1); V.cur=c; const n=c.indexOf(' '); V.pos=n>=0?n:4; return render(); }
   if (a==='slot'){ if(g()&&!g().done&&!V.end){ V.pos=+el.dataset.i; render(); } return; }
   if (a==='go'){ V.view=el.dataset.v; if(V.view==='results') V.rtab=V.rtab||0; V.aliasEdit=false; if(V.view==='challenge') V.link=''; render(); if(V.view==='results'||V.view==='challenge') syncAll(true).then(()=>render()); return; }
-  if (a==='back'){ V.view = (V.view==='guide'||V.view==='install')?'settings':'start'; V.end=null; return render(); }
+  if (a==='back'){ V.view = (V.view==='guide'||V.view==='install')?'settings':(V.view==='friend')?'results':'start'; V.end=null; return render(); }
   if (a==='home'){ V.view='start'; V.end=null; if (g()&&g().mode==='chal'&&g().done) S.game=null; return render(); }
   if (a==='mode'){ S.modus=+el.dataset.i?'endless':'daily'; save(); return render(); }
   if (a==='play'){ if (g()&&!g().done&&g().mode==='chal'){ V.view='game'; return render(); } if (S.modus==='endless' && g() && g().mode==='endless' && !g().done){ V.view='game'; return render(); } return S.modus==='endless'?startEndless():startDaily(); }
@@ -538,6 +614,7 @@ document.addEventListener('click', e=>{
   if (a==='copy'){ navigator.clipboard&&navigator.clipboard.writeText(V.link).then(()=>toast('Link kopiert'),()=>toast('Kopieren nicht möglich')); return; }
   if (a==='shareLink'){ if(navigator.share) navigator.share({title:'Worte',text:'Ich fordere dich bei Worte heraus!',url:V.link}).catch(()=>{}); else { navigator.clipboard&&navigator.clipboard.writeText(V.link); toast('Link kopiert'); } return; }
   if (a==='refresh'){ syncAll(false).then(()=>render()); return; }
+  if (a==='rper'){ V.rper=+el.dataset.i; return render(); }
   if (a==='rtab'){ V.rtab=+el.dataset.i; return render(); }
   if (a==='person'){ V.person=el.dataset.p; V.view='person'; V.aliasEdit=false; return render(); }
   if (a==='res-back'){ V.view='results'; V.rtab=1; return render(); }
@@ -578,6 +655,10 @@ function acceptGo(){
   if (c.my) setTimeout(()=>{ V.end='chal'; render(); syncAll(true).then(()=>render()); },50);
 }
 function handleIncoming(){
+  const F=parseFriend();
+  if (F){ history.replaceState(null,'',location.pathname+location.search);
+    if (F.spid===S.pid){ toast('Das ist dein eigener Link'); return true; }
+    V.fr=F; V.view='friendacc'; return true; }
   const L=parseLink(); if(!L) return false;
   history.replaceState(null,'',location.pathname+location.search);
   if (L.spid===S.pid){ toast('Das ist dein eigener Link'); V.view='challenge'; return true; }
@@ -635,6 +716,24 @@ function viewInstall(){
   <button class="btn ghost sm" data-a="install-new" style="margin-top:18px;flex:none;width:100%">Neuen Code erzeugen</button>`;
 }
 
+// ====== Offline und neue Version ======
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
+let updT=0;
+async function checkUpdate(){
+  if (!/^https?:/.test(location.protocol) || !navigator.onLine || Date.now()-updT<5*60*1000) return; updT=Date.now();
+  try {
+    const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
+    const m=(await r.text()).match(/const BUILD='([^']+)'/);
+    if (m && m[1]!==BUILD && m[1]!=='__BUILD__') showUpd();
+  } catch(e){}
+}
+function showUpd(){
+  if (document.getElementById('upd')) return;
+  document.body.insertAdjacentHTML('beforeend','<div id="upd"><span>Neue Version verfügbar</span><button data-a="reload">Neu laden</button></div>');
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkUpdate(); });
+setTimeout(checkUpdate, 4000);
+
 // ====== Start ======
 S=load(); save(); applyTheme();
 // laufendes Spiel wiederherstellen (nicht beendete Herausforderung)
@@ -643,7 +742,7 @@ else if (S.game && S.game.mode==='endless' && S.game.done) S.game=null;
 {
   const xc=xparam();
   if (API_URL && IOS && STANDALONE && isNewbie() && !S.homeDone){ V.view='adopt'; if(xc){ V.xcode=xc; render(); adoptCode(xc); } }
-  else if (IOS && !STANDALONE && parseLink() && isNewbie() && !S.homeSkip){ V.view='prehome'; }
+  else if (IOS && !STANDALONE && (parseLink()||parseFriend()) && isNewbie() && !S.homeSkip){ V.view='prehome'; }
   else { if(xc) stripX(); handleIncoming(); }
 }
 render();
