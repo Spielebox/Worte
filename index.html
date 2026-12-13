@@ -101,6 +101,9 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp td,table.
 .sb i{position:absolute;border-radius:2px;opacity:0;animation:conf .6s ease-out both}
 @keyframes conf{from{opacity:0;transform:translateY(-14px) scale(.6)}to{opacity:.9}}
 .end .pn{width:100%;max-width:480px;background:var(--bg);border-radius:18px 18px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:92%;overflow:auto;border-top:var(--card-bd)}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cd{position:relative;aspect-ratio:1;border-radius:var(--tile-r);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;border:0;padding:0;font-family:inherit}
+.cd i{position:absolute;left:5px;top:3px;font-size:10px;font-weight:700;font-style:normal;opacity:.75}
+.cd.ok{background:var(--c-bg);color:var(--c-fg)}.cd.no{background:var(--x-bg);color:var(--x-fg)}.cd.miss,.cd.off{border:1.5px dashed var(--muted);color:var(--muted)}.cd.off{opacity:.3}.cd.miss{opacity:.75}.cd.ring{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ok)}
 .mini{display:grid;grid-template-columns:repeat(5,22px);gap:3px;justify-content:center}.mini .t{width:22px;border-width:0;border-radius:3px;font-size:0}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;height:22px}
 </style>
@@ -282,7 +285,7 @@ function parseLink(){
 
 // ====== Spiel ======
 const VERSION='1.4';
-const BUILD='202612132135085a59';
+const BUILD='2026121322002886ec';
 const EMPTY='     ';
 let V = {view:'start', tab:0, rtab:0, person:null, cur:'     ',pos:0, shake:false, end:null, link:'', pick:null, own:'', tabRes:0, inc:null, aliasEdit:false, revealRow:-1};
 const g = () => S.game;
@@ -540,14 +543,43 @@ function viewFriendAcc(){
 function viewResults(){
   return `${hdr(backBtn(),'Ergebnisse')}<div style="margin-top:14px">${seg(['Statistik','Vergleiche','Rangliste'],V.rtab,'rtab')}</div>${V.rtab===0?statsHTML():V.rtab===1?listHTML():rankHTML()}`;
 }
+function calHTML(){
+  const pad=n=>String(n).padStart(2,'0'), t=new Date(); if(!V.cal) V.cal={y:t.getFullYear(),m:t.getMonth()};
+  const {y,m}=V.cal, first=new Date(y,m,1), nd=new Date(y,m+1,0).getDate(), off=(first.getDay()+6)%7, td=today();
+  const ds=d=>y+'-'+pad(m+1)+'-'+pad(d), st=DAILY_START;
+  const sy=+st.slice(0,4), sm=+st.slice(5,7)-1;
+  const canPrev=(y*12+m)>(sy*12+sm), canNext=(y*12+m)<(t.getFullYear()*12+t.getMonth());
+  let played=0, solved=0, span=0, cells='';
+  for(let i=0;i<off;i++) cells+='<div></div>';
+  for(let d=1;d<=nd;d++){
+    const k=ds(d), e=S.daily[k], isT=k===td, ring=isT?' ring':'';
+    if(k>=st && k<=td) span++;
+    if(e&&e.done){ played++; if(e.solved) solved++; cells+=`<button class="cd ${e.solved?'ok':'no'}${ring}" data-a="calday" data-d="${k}"><i>${d}</i>${e.solved?e.attempts:'✕'}</button>`; }
+    else if(k>=st && k<=td) cells+=`<div class="cd miss${ring}"><i>${d}</i></div>`;
+    else cells+=`<div class="cd off"><i>${d}</i></div>`;
+  }
+  const title=first.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+  const nav=(a,on,ch)=>`<button class="ib" style="font-size:26px;${on?'':'opacity:.3;pointer-events:none'}" data-a="${a}" aria-label="${a==='calprev'?'Voriger Monat':'Nächster Monat'}">${ch}</button>`;
+  return `<h2 class="s">Kalender</h2><div class="card" style="padding:12px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">${nav('calprev',canPrev,'‹')}<div style="text-align:center"><div style="font-weight:800;font-size:16px">${title}</div><div class="muted sm">${span?played+' von '+span+' Tagen gespielt · '+solved+' gelöst':'noch keine Tage'}</div></div>${nav('calnext',canNext,'›')}</div>
+  <div class="calg">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<div class="muted" style="text-align:center;font-size:11px;font-weight:700">${x}</div>`).join('')}${cells}</div>
+  <div class="muted" style="display:flex;gap:14px;justify-content:center;font-size:11px;margin-top:12px;flex-wrap:wrap"><span>Zahl = Versuche</span><span>✕ nicht gelöst</span><span>gestrichelt = nicht gespielt</span></div></div>
+  <p class="muted sm" style="line-height:1.4">Tippe auf einen Tag, dann siehst du das Wort und deine Versuche.</p>`;
+}
+function calSheet(){
+  const k=V.calDay, e=k&&S.daily[k]; if(!e) return '';
+  const w=dailyWord(k), dt=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  return `<div class="end${V._ea?' ea':''}"><div data-a="calclose" style="position:absolute;inset:0"></div><div class="pn" style="position:relative"><div class="muted sm c">${dt}</div><div style="font-weight:800;font-size:24px;letter-spacing:.14em;text-align:center">${w.toUpperCase()}</div>${miniGrid({guesses:e.guesses||[],word:w})}<div class="c sm">${e.solved?'in '+e.attempts+' von 6 Versuchen gelöst':'Alle 6 Versuche genutzt, nicht gelöst'}</div><button class="btn ghost" data-a="calclose">Schließen</button></div></div>`;
+}
 function statsHTML(){
   const l=dailyList(), a=agg(l), st=streaks(); const dist=[0,0,0,0,0,0,0]; l.forEach(x=>{ if(x.solved) dist[x.attempts-1]++; else dist[6]++; });
   const mx=Math.max(1,...dist);
   const stat=(lab,v,u)=>`<div class="stat"><div class="l">${lab}</div><div class="v">${v}</div>${u?`<div class="u">${u}</div>`:''}</div>`;
   return `<h2 class="s">Tageswort</h2>
   <div class="grid2">${stat('Gespielt',a.n)}${stat('Gelöst',a.solved, a.n?Math.round(100*a.solved/a.n)+' %':'')}${stat('Ø Versuche',a.n?'Ø '+fmt1(a.avg):'–','pro Tag')}${stat('Versuche gesamt',a.total)}${stat('Längste Serie',st.best,'gelöste Tage am Stück')}${stat('Aktuelle Serie',st.cur)}</div>
+  ${calHTML()}
   <h2 class="s">Verteilung der Versuche</h2>${dist.map((v,i)=>`<div class="bar"><i>${i<6?i+1:'–'}</i><div><b style="width:${Math.max(6,Math.round(100*v/mx))}%;${i===6?'background:var(--x-bg);color:var(--x-fg)':''}">${v}</b></div></div>`).join('')}
-  <p class="muted sm" style="line-height:1.4">Ø = Versuche gesamt geteilt durch gespielte Tage. „–“ = nicht gelöst, zählt als 6 Versuche. Ein ausgelassener Tag unterbricht die Serie.</p>`;
+  <p class="muted sm" style="line-height:1.4">Ø = Versuche gesamt geteilt durch gespielte Tage. „–“ = nicht gelöst, zählt als 6 Versuche. Ein ausgelassener Tag unterbricht die Serie.</p>${calSheet()}`;
 }
 function rankHTML(){
   const per=V.rper==null?1:V.rper, t=dayNum(today()), minD=per===0?t-6:per===1?t-29:-1e9;
@@ -596,7 +628,7 @@ function viewPerson(){
   ${V.rmAsk?`<div class="card sm" style="margin-top:12px;line-height:1.45">${esc(short)} aus deiner Liste entfernen? Die Person verschwindet aus Vergleichen und Rangliste. Verbindet sie sich später neu, erscheint sie wieder.<div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" data-a="rm-yes">Entfernen</button><button class="btn ghost sm" data-a="rm-no">Abbrechen</button></div></div>`:`<button class="btn ghost sm" data-a="rm-ask" style="margin-top:12px;flex:none;width:100%">Person entfernen</button>`}</div>`;
 }
 function render(){
-  const app=document.getElementById('app'); const sc=app.scrollTop; let h='';
+  const app=document.getElementById('app'); if(V.view!=='results'||V.rtab!==0) V.calDay=null; const sc=app.scrollTop; let h='';
   const v=V.view;
   h = v==='start'?viewStart(): v==='game'?viewGame(): v==='settings'?viewSettings(): v==='guide'?viewGuide(): v==='challenge'?viewChallenge(): v==='accept'?viewAccept(): v==='friend'?viewFriend(): v==='friendacc'?viewFriendAcc(): v==='adopt'?viewAdopt(): v==='prehome'?viewPrehome(): v==='install'?viewInstall(): v==='backup'?viewBackup(): v==='restore'?viewRestore(): v==='results'?viewResults(): v==='person'?viewPerson(): viewStart();
   if (v!=='install' && v!=='adopt') stripX();
@@ -619,6 +651,9 @@ document.addEventListener('click', e=>{
   if (a==='restore-back'){ V.view=V.restoreFrom==='adopt'?'adopt':'settings'; V.xmsg=''; return render(); }
   if (a==='restore-go') return restoreCode((document.getElementById('rc')||{}).value||'');
   if (a==='react'){ const i=+el.dataset.i, p=V.person; S.rxSent[p]={d:today(),e:i}; queueAdd({react:{to:p,e:i}}); render(); toast('Reaktion gesendet'); syncAll(true); return; }
+  if (a==='calprev'||a==='calnext'){ const c=V.cal; const d=new Date(c.y,c.m+(a==='calnext'?1:-1),1); V.cal={y:d.getFullYear(),m:d.getMonth()}; return render(); }
+  if (a==='calday'){ V.calDay=el.dataset.d; V._ea=true; return render(); }
+  if (a==='calclose'){ V.calDay=null; return render(); }
   if (a==='rx-dismiss'){ S.rxSeen=Date.now(); save(); return render(); }
   if (a==='rm-ask'){ V.rmAsk=true; return render(); }
   if (a==='rm-no'){ V.rmAsk=false; return render(); }
