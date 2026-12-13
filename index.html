@@ -80,6 +80,8 @@ textarea.txt{height:90px;padding:10px 14px;font-size:13px}
 .logo .t{width:52px;font-size:28px;text-transform:uppercase}
 .toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;z-index:9;max-width:90%;text-align:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.rxrow{display:flex;gap:8px}.rxb{flex:1;height:48px;border-radius:10px;border:var(--card-bd);background:var(--card-bg);font-size:22px;color:var(--text)}.rxb.on{border:2px solid var(--ok)}
+.rxbar{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--card-bg);border:var(--card-bd);border-radius:12px;padding:8px 8px 8px 14px;font-size:14px;font-weight:700;flex:none}.rxbar span{flex:1;min-width:0}
 .rk{display:flex;align-items:center;gap:12px;background:var(--card-bg);border:var(--card-bd);border-radius:12px;padding:12px;margin-top:8px}.rk.me{border:2px solid var(--ok)}.rk.dim{opacity:.6}
 .stat{background:var(--card-bg);border:var(--card-bd);border-radius:12px;padding:12px}
 .stat .l{font-size:12px;color:var(--muted);font-weight:600}.stat .v{font-size:24px;font-weight:800;margin-top:4px}.stat .u{font-size:12px;color:var(--muted)}
@@ -139,7 +141,7 @@ const STANDALONE=navigator.standalone===true||(window.matchMedia&&matchMedia('(d
 let S;
 function load(){
   let o = {}; try { o = JSON.parse(localStorage.getItem(LS) || '{}'); } catch(e){}
-  return Object.assign({pid:rid(20), name:'', theme:'scrabble', modus:'daily', people:{}, alias:{}, cmpOff:{}, chal:{}, daily:{}, hist:[], game:null, queue:[], dailyCmp:{}, last:0}, o);
+  return Object.assign({pid:rid(20), name:'', theme:'scrabble', modus:'daily', people:{}, alias:{}, cmpOff:{}, chal:{}, daily:{}, hist:[], game:null, queue:[], dailyCmp:{}, last:0, hidden:{}, rx:{}, rxSeen:0, rxSent:{}}, o);
 }
 function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e){} }
 
@@ -171,6 +173,7 @@ const logo = (size) => { const st='tpctc', w='WORTE'; return `<div class="logo">
 const seg = (items, idx, act) => `<div class="seg">${items.map((t,i)=>`<button class="${i===idx?'on':''}" data-a="${act}" data-i="${i}">${t}</button>`).join('')}</div>`;
 
 // ====== Personen, Namen ======
+const R_EMO=['👏','🔥','😮','😂','💪','❤️'];
 function personName(pid){
   if (S.alias[pid]) return S.alias[pid];
   const base = (S.people[pid] && S.people[pid].name) || 'Unbekannt';
@@ -178,7 +181,7 @@ function personName(pid){
   const k = same.indexOf(pid);
   return k > 0 ? `${base} (${k+1})` : base;
 }
-function addPerson(pid, name){ if(!pid || pid===S.pid) return; if(!S.people[pid]) S.people[pid]={name:name||'',first:Date.now()}; else if(name) S.people[pid].name=name; }
+function addPerson(pid, name, force){ if(!pid || pid===S.pid) return; if(S.hidden[pid]){ if(!force) return; delete S.hidden[pid]; } if(!S.people[pid]) S.people[pid]={name:name||'',first:Date.now()}; else if(name) S.people[pid].name=name; }
 
 // ====== Statistik ======
 function agg(list){ const n=list.length, solved=list.filter(x=>x.solved).length, total=list.reduce((a,x)=>a+x.attempts,0); return {n, solved, total, avg:n?total/n:0}; }
@@ -245,6 +248,7 @@ async function syncAll(quiet){
     S.last=Date.now(); save();
   } catch(e){ okAll=false; }
   syncing=false;
+  if(okAll) bkRun().then(()=>{ if(V.view==='backup') render(); });
   if(!quiet) toast(okAll?'Aktualisiert':'Keine Verbindung zum Server');
   return okAll;
 }
@@ -257,6 +261,7 @@ function mergeSync(res){
     if (c.role==='recv') addPerson(c.spid, e.sname||c.sname);
   }
   (res.friends||[]).forEach(f=>addPerson(f.pid,f.name));
+  (res.reacts||[]).forEach(r=>{ if(S.hidden[r.pid]||r.pid===S.pid) return; const o=S.rx[r.pid]; if(!o||o.t!==r.t) S.rx[r.pid]={e:r.e,t:r.t,n:r.name}; });
   for (const [pid,o] of Object.entries(res.daily||{})){ addPerson(pid,o.name); S.dailyCmp[pid]=o; }
 }
 
@@ -277,7 +282,7 @@ function parseLink(){
 
 // ====== Spiel ======
 const VERSION='1.4';
-const BUILD='2026121320483714bd';
+const BUILD='202612132135085a59';
 const EMPTY='     ';
 let V = {view:'start', tab:0, rtab:0, person:null, cur:'     ',pos:0, shake:false, end:null, link:'', pick:null, own:'', tabRes:0, inc:null, aliasEdit:false, revealRow:-1};
 const g = () => S.game;
@@ -370,13 +375,19 @@ function viewStart(){
   const sIdx=S.modus==='endless'?1:0;
   return `${hdr('', '', `<span class="gw"><button class="ib" data-a="go" data-v="settings" aria-label="Einstellungen">${ICON.gear}</button>${S.name?'':'<button class="bub" data-a="go" data-v="settings">Trag deinen Namen ein</button>'}</span>`)}
   <div style="margin-top:${S.name?24:48}px;display:flex;flex-direction:column;align-items:center">${logo()}<p class="muted" style="margin:14px 0 0;font-size:15px">in sechs Versuchen raten</p></div>
-  <div style="margin-top:40px;font-size:14px;font-weight:700;margin-bottom:8px">Modus</div>
+  ${rxBar()}
+  <div style="margin-top:${rxBar()?16:40}px;font-size:14px;font-weight:700;margin-bottom:8px">Modus</div>
   ${seg(['Tageswort','Endlos'],sIdx,'mode')}
   ${sIdx?'<div class="muted sm" style="margin-top:8px;min-height:36px">Zufälliges Wort, beliebig oft.</div>':dayCard()}
   <div style="margin-top:16px"><button class="btn" data-a="play">Spielen</button></div>
   <div class="rowb" style="display:flex;gap:12px;margin-top:12px"><button class="btn ghost" data-a="go" data-v="challenge">Herausfordern</button><button class="btn ghost" data-a="go" data-v="results">Ergebnisse</button></div>
   ${API_URL?'':'<p class="muted sm c" style="margin-top:24px">Ergebnis-Server nicht eingerichtet: Herausforderungen und Vergleiche brauchen ihn.</p>'}
   <p class="muted c" style="font-size:12px;margin:28px 0 8px;opacity:.7">Version ${VERSION}</p>`;
+}
+function rxBar(){
+  const now=Date.now(), l=Object.entries(S.rx).filter(([p,o])=>o.t>S.rxSeen && now-o.t<3*864e5 && !S.hidden[p]).sort((a,b)=>b[1].t-a[1].t).slice(0,4);
+  if(!l.length) return '';
+  return `<div class="rxbar"><span>${l.map(([p,o])=>`${R_EMO[o.e]||''} ${esc(S.people[p]?personName(p):(o.n||'Jemand'))}`).join(' · ')}</span><button class="ib" style="width:36px;height:36px" data-a="rx-dismiss" aria-label="Schließen">${ICON.close}</button></div>`;
 }
 function dayCard(){
   const e=S.daily[today()], st=streaks();
@@ -435,8 +446,11 @@ function viewSettings(){
   <button class="li" data-a="go" data-v="guide" style="margin-top:22px;border:var(--card-bd);border-radius:12px;padding:0 14px;min-height:52px"><b>Anleitung</b>${ICON.chev}</button>
   ${(!STANDALONE&&API_URL)?`<button class="li" data-a="install" style="margin-top:12px;border:var(--card-bd);border-radius:12px;padding:0 14px;min-height:52px"><b>Auf Home-Bildschirm legen</b>${ICON.chev}</button>`:''}
   <h2 class="s">Sicherung</h2>
-  <div class="muted sm">Dein Gerät merkt sich dich per Zufalls-Kennung. Mit der Sicherung ziehst du auf ein anderes Gerät um, ohne als neue Person zu zählen.</div>
-  <div style="display:flex;gap:10px;margin-top:10px"><button class="btn ghost sm" data-a="export">Kopieren</button><button class="btn ghost sm" data-a="import-toggle">Einfügen</button></div>
+  <div class="muted sm">Dein Stand wird automatisch gesichert. Mit dem Code ziehst du auf ein anderes Gerät um, ohne als neue Person zu zählen.</div>
+  ${API_URL?`<button class="li" data-a="backup" style="margin-top:10px;border:var(--card-bd);border-radius:12px;padding:0 14px;min-height:52px"><b>Wiederherstellungscode</b><span class="muted sm" style="margin-left:auto;margin-right:6px">${S.bkT?'aktiv':''}</span>${ICON.chev}</button>
+  <button class="li" data-a="restore" data-from="settings" style="margin-top:10px;border:var(--card-bd);border-radius:12px;padding:0 14px;min-height:52px"><b>Aus Sicherung wiederherstellen</b>${ICON.chev}</button>`:''}
+  <div class="muted sm" style="margin-top:14px">Von Hand (ohne Server):</div>
+  <div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost sm" data-a="export">Kopieren</button><button class="btn ghost sm" data-a="import-toggle">Einfügen</button></div>
   ${V.imp?`<textarea id="imp" class="txt" style="margin-top:10px" placeholder="Sicherung hier einfügen"></textarea><button class="btn sm" style="margin-top:10px;flex:none;width:100%" data-a="import">Wiederherstellen</button>`:''}
   <p class="muted c" style="font-size:12px;margin:28px 0 8px;opacity:.7">Worte · Version ${VERSION}</p>`;
 }
@@ -448,8 +462,8 @@ function viewGuide(){
   ${sec('Lösungswörter',[['Nomen','Ja, in der Grundform, einige Mehrzahlformen.'],['Verben','Ja, Grundformen und häufige Formen.'],['Adjektive','Ja'],['Adverbien','Ja, nur eine kleine Auswahl.'],['Pronomen, Präpositionen, Artikel','Nein'],['Zahlwörter','Nein'],['Namen, Abkürzungen','Nein'],['Fremdwörter','Nur im Alltag geläufige, keine Fachbegriffe.']])}
   ${sec('Eingaben (Raten)',[['Erlaubt','Alle Wörter der Wörterliste, auch gebeugte Formen, Pronomen, Präpositionen, Artikel und Zahlwörter.'],['Nicht erlaubt','Namen, Abkürzungen und Wörter, die nicht in der Liste stehen.'],['Ungültig','Das Wort wird abgelehnt und kostet keinen Versuch.']])}
   ${sec('Wörterlisten',[['Lösungen',`Etwa ${Math.round(LOESUNG.length/100)*100} Wörter. Daraus wird das gesuchte Wort gezogen.`],['Eingaben',`Etwa ${Math.round(ERLAUBT.size/100)*100} Wörter. Die Lösungen sind darin enthalten.`]])}
-  ${sec('Freunde und Rangliste',[['Verbinden','Unter Ergebnisse, Vergleiche, Freund verbinden gibt es einen Link. Wer ihn öffnet, ist mit dir verbunden, ohne Herausforderung.'],['Rangliste','Sortiert nach Ø Versuche beim Tageswort, nur Tage, an denen beide gespielt haben, mindestens 3 Tage.'],['Serie','Gelöste Tage in Folge. Bei 3, 7, 14, 30, 50, 100 und mehr gibt es einen Glückwunsch.']])}
-  ${sec('Herausforderung',[['Link','Das Wort steckt im Link. Es gibt kein Konto und keine Anmeldung.'],['Ergebnis','Kommt nach dem Spiel automatisch zurück zu dir.'],['Name','Jeder gibt seinen Namen einmal selbst ein. Du kannst fremde Namen nur bei dir umbenennen.'],['Gleicher Name','Zwei Personen mit gleichem Namen erscheinen als Mia und Mia (2).'],['Duell','Du schickst ein Wort, das du selbst gespielt hast. Es zählt, sobald ihr beide es gespielt habt, auch wenn jemand es nicht gelöst hat (dann 6 Versuche). Offene Duelle zählen noch nicht.'],['Rätsel','Du schickst ein selbst getipptes Wort. Es wird getrennt gezählt und nicht verglichen.'],['Versuche sehen','Den Stand des anderen siehst du erst, wenn du selbst fertig bist.'],['Tageswort','Für alle gleich. Du vergleichst dich damit automatisch mit den Personen in deiner Liste; es zählt, sobald beide den Tag gespielt haben. Dein Stand erscheint erst, wenn du selbst fertig bist.'],['Wertung','Pro Person: gelöst, Ø Versuche pro Runde und Versuche gesamt.'],['Statistik','Unter Ergebnisse: deine Tageswort-Zahlen mit Serie und Verteilung der Versuche.'],['Neues Gerät','Wer Browserdaten löscht oder ein neues Gerät nutzt, zählt als neue Person (außer er nutzt die Sicherung).']])}</div>`;
+  ${sec('Freunde und Rangliste',[['Verbinden','Unter Ergebnisse, Vergleiche, Freund verbinden gibt es einen Link. Wer ihn öffnet, ist mit dir verbunden, ohne Herausforderung.'],['Rangliste','Sortiert nach Ø Versuche beim Tageswort, nur Tage, an denen beide gespielt haben, mindestens 3 Tage.'],['Reaktion','In der Person unter Vergleiche kannst du ein Emoji schicken. Die Person sieht es auf ihrem Startbildschirm.'],['Entfernen','Unter der Person gibt es „Person entfernen“. Sie verschwindet aus Vergleichen und Rangliste.'],['Serie','Gelöste Tage in Folge. Bei 3, 7, 14, 30, 50, 100 und mehr gibt es einen Glückwunsch.']])}
+  ${sec('Herausforderung',[['Link','Das Wort steckt im Link. Es gibt kein Konto und keine Anmeldung.'],['Ergebnis','Kommt nach dem Spiel automatisch zurück zu dir.'],['Name','Jeder gibt seinen Namen einmal selbst ein. Du kannst fremde Namen nur bei dir umbenennen.'],['Gleicher Name','Zwei Personen mit gleichem Namen erscheinen als Mia und Mia (2).'],['Duell','Du schickst ein Wort, das du selbst gespielt hast. Es zählt, sobald ihr beide es gespielt habt, auch wenn jemand es nicht gelöst hat (dann 6 Versuche). Offene Duelle zählen noch nicht.'],['Rätsel','Du schickst ein selbst getipptes Wort. Es wird getrennt gezählt und nicht verglichen.'],['Versuche sehen','Den Stand des anderen siehst du erst, wenn du selbst fertig bist.'],['Tageswort','Für alle gleich. Du vergleichst dich damit automatisch mit den Personen in deiner Liste; es zählt, sobald beide den Tag gespielt haben. Dein Stand erscheint erst, wenn du selbst fertig bist.'],['Wertung','Pro Person: gelöst, Ø Versuche pro Runde und Versuche gesamt.'],['Statistik','Unter Ergebnisse: deine Tageswort-Zahlen mit Serie und Verteilung der Versuche.'],['Neues Gerät','Wer Browserdaten löscht oder ein neues Gerät nutzt, zählt als neue Person (außer er nutzt den Sicherungscode).'],['Sicherung','Dein Stand wird automatisch verschlüsselt auf dem Server gesichert. Den Code findest du unter Einstellungen, Sicherung. Mit ihm holst du alles auf einem neuen Gerät zurück.']])}</div>`;
 }
 function sentList(){
   const l=Object.values(S.chal).filter(c=>c.role==='sent').sort((a,b)=>b.t-a.t).slice(0,30);
@@ -459,7 +473,7 @@ function sentList(){
     const kind=c.kind==='duel'?'Duell':'Rätsel';
     let badge='<span class="badge">offen</span>';
     if (rs.length){ const r=rs[0]; badge=`<span class="badge c">${c.kind==='duel'?'fertig':(r.solved?r.attempts+' von 6':'nicht gelöst')}</span>`; }
-    return `<button class="li" ${rs.length?`data-a="person" data-p="${rs[0].pid}"`:''}><span><div class="a">${nm}</div><div class="b">${kind} · ${c.word.toUpperCase()}</div></span>${badge}</button>`;
+    return `<button class="li" ${rs.length&&S.people[rs[0].pid]?`data-a="person" data-p="${rs[0].pid}"`:''}><span><div class="a">${nm}</div><div class="b">${kind} · ${c.word.toUpperCase()}</div></span>${badge}</button>`;
   }).join('');
 }
 function viewChallenge(){
@@ -575,12 +589,16 @@ function viewPerson(){
   <p class="muted sm" style="line-height:1.4;margin:8px 0 0">Rätsel: „Du“ sind deine Ergebnisse bei den Rätseln von ${esc(short)}, „${esc(short)}“ ihre bei deinen.</p>
   <label class="chk" style="margin-top:10px"><input type="checkbox" data-a="cmp-toggle" ${S.cmpOff[p]?'':'checked'}><span>Tageswort mit ${esc(short)} vergleichen</span></label>
   ${last?`<h2 class="s">Letzte Duelle</h2>${last}`:''}
-  <div style="margin-top:auto;padding-top:16px"><button class="btn" data-a="go" data-v="challenge">${esc(short)} herausfordern</button></div>`;
+  <h2 class="s">Reaktion senden</h2>
+  <div class="rxrow">${R_EMO.map((e,i)=>`<button class="rxb${(S.rxSent[p]&&S.rxSent[p].e===i)?' on':''}" data-a="react" data-i="${i}" aria-label="Reaktion ${e}">${e}</button>`).join('')}</div>
+  <div class="muted sm" style="margin-top:6px">${esc(short)} sieht deine letzte Reaktion.${S.rx[p]?` Von ${esc(short)} zuletzt: ${R_EMO[S.rx[p].e]||''}`:''}</div>
+  <div style="margin-top:auto;padding-top:16px"><button class="btn" data-a="go" data-v="challenge">${esc(short)} herausfordern</button>
+  ${V.rmAsk?`<div class="card sm" style="margin-top:12px;line-height:1.45">${esc(short)} aus deiner Liste entfernen? Die Person verschwindet aus Vergleichen und Rangliste. Verbindet sie sich später neu, erscheint sie wieder.<div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" data-a="rm-yes">Entfernen</button><button class="btn ghost sm" data-a="rm-no">Abbrechen</button></div></div>`:`<button class="btn ghost sm" data-a="rm-ask" style="margin-top:12px;flex:none;width:100%">Person entfernen</button>`}</div>`;
 }
 function render(){
   const app=document.getElementById('app'); const sc=app.scrollTop; let h='';
   const v=V.view;
-  h = v==='start'?viewStart(): v==='game'?viewGame(): v==='settings'?viewSettings(): v==='guide'?viewGuide(): v==='challenge'?viewChallenge(): v==='accept'?viewAccept(): v==='friend'?viewFriend(): v==='friendacc'?viewFriendAcc(): v==='adopt'?viewAdopt(): v==='prehome'?viewPrehome(): v==='install'?viewInstall(): v==='results'?viewResults(): v==='person'?viewPerson(): viewStart();
+  h = v==='start'?viewStart(): v==='game'?viewGame(): v==='settings'?viewSettings(): v==='guide'?viewGuide(): v==='challenge'?viewChallenge(): v==='accept'?viewAccept(): v==='friend'?viewFriend(): v==='friendacc'?viewFriendAcc(): v==='adopt'?viewAdopt(): v==='prehome'?viewPrehome(): v==='install'?viewInstall(): v==='backup'?viewBackup(): v==='restore'?viewRestore(): v==='results'?viewResults(): v==='person'?viewPerson(): viewStart();
   if (v!=='install' && v!=='adopt') stripX();
   app.innerHTML=h; if (V._ea) setTimeout(()=>{ V._ea=false; },500); app.scrollTop = (v==='game')?0:sc;
   if (V.revealRow>=0) setTimeout(()=>{ V.revealRow=-1; },1700);
@@ -593,7 +611,18 @@ document.addEventListener('click', e=>{
   if (a==='key') return key(el.dataset.k);
   if (a==='reload'){ try{ navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update())); }catch(e){} location.reload(); return; }
   if (a==='shareFriend'){ if(navigator.share) navigator.share({title:'Worte',text:'Verbinde dich mit mir bei Worte!',url:V.link}).catch(()=>{}); else { navigator.clipboard&&navigator.clipboard.writeText(V.link); toast('Link kopiert'); } return; }
-  if (a==='friend-go'){ const nm=document.getElementById('gn').value.trim(); if(!nm){ toast('Bitte gib deinen Namen ein'); return; } S.name=nm.slice(0,24); const F=V.fr; addPerson(F.spid,F.sname); queueAdd({friend:{to:F.spid}}); save(); V.view='results'; V.rtab=1; V.fr=null; render(); toast('Verbunden mit '+personName(F.spid)); syncAll(true).then(()=>render()); return; }
+  if (a==='friend-go'){ const nm=document.getElementById('gn').value.trim(); if(!nm){ toast('Bitte gib deinen Namen ein'); return; } S.name=nm.slice(0,24); const F=V.fr; addPerson(F.spid,F.sname,true); queueAdd({friend:{to:F.spid}}); save(); V.view='results'; V.rtab=1; V.fr=null; render(); toast('Verbunden mit '+personName(F.spid)); syncAll(true).then(()=>render()); return; }
+  if (a==='backup'){ V.view='backup'; render(); bkRun(true).then(()=>{ if(V.view==='backup') render(); }); return; }
+  if (a==='bk-now'){ V.bkBusy=true; render(); bkRun(true).then(ok=>{ V.bkBusy=false; if(V.view==='backup') render(); toast(ok?'Gesichert':'Sicherung nicht möglich'); }); return; }
+  if (a==='bk-copy'){ navigator.clipboard&&navigator.clipboard.writeText(S.bk).then(()=>toast('Code kopiert'),()=>toast('Kopieren nicht möglich')); return; }
+  if (a==='restore'){ V.restoreFrom=el.dataset.from||'settings'; V.view='restore'; V.xmsg=''; V.rcode=''; return render(); }
+  if (a==='restore-back'){ V.view=V.restoreFrom==='adopt'?'adopt':'settings'; V.xmsg=''; return render(); }
+  if (a==='restore-go') return restoreCode((document.getElementById('rc')||{}).value||'');
+  if (a==='react'){ const i=+el.dataset.i, p=V.person; S.rxSent[p]={d:today(),e:i}; queueAdd({react:{to:p,e:i}}); render(); toast('Reaktion gesendet'); syncAll(true); return; }
+  if (a==='rx-dismiss'){ S.rxSeen=Date.now(); save(); return render(); }
+  if (a==='rm-ask'){ V.rmAsk=true; return render(); }
+  if (a==='rm-no'){ V.rmAsk=false; return render(); }
+  if (a==='rm-yes'){ const p=V.person; S.hidden[p]=1; delete S.people[p]; delete S.alias[p]; delete S.cmpOff[p]; delete S.dailyCmp[p]; delete S.rx[p]; delete S.rxSent[p]; save(); V.rmAsk=false; V.view='results'; V.rtab=1; render(); toast('Person entfernt'); return; }
   if (a==='install'){ V.view='install'; makeCode(); return; }
   if (a==='install-new'){ makeCode(); return; }
   if (a==='adopt'){ const c=(document.getElementById('xc').value||'').replace(/\D/g,''); if(c.length!==6){ V.xmsg='Bitte gib den 6-stelligen Code ein.'; V.xcode=c; return render(); } return adoptCode(c); }
@@ -602,7 +631,7 @@ document.addEventListener('click', e=>{
   if (a==='greens'){ const G=g(); if(!G||G.done||V.end) return; const gm=greenMap(G); let c=V.cur; for(const [i,ch] of Object.entries(gm)) c=c.slice(0,+i)+ch+c.slice(+i+1); V.cur=c; const n=c.indexOf(' '); V.pos=n>=0?n:4; return render(); }
   if (a==='slot'){ if(g()&&!g().done&&!V.end){ V.pos=+el.dataset.i; render(); } return; }
   if (a==='go'){ V.view=el.dataset.v; if(V.view==='results') V.rtab=V.rtab||0; V.aliasEdit=false; if(V.view==='challenge') V.link=''; render(); if(V.view==='results'||V.view==='challenge') syncAll(true).then(()=>render()); return; }
-  if (a==='back'){ V.view = (V.view==='guide'||V.view==='install')?'settings':(V.view==='friend')?'results':'start'; V.end=null; return render(); }
+  if (a==='back'){ V.view = (V.view==='guide'||V.view==='install'||V.view==='backup')?'settings':(V.view==='friend')?'results':'start'; V.end=null; return render(); }
   if (a==='home'){ V.view='start'; V.end=null; if (g()&&g().mode==='chal'&&g().done) S.game=null; return render(); }
   if (a==='mode'){ S.modus=+el.dataset.i?'endless':'daily'; save(); return render(); }
   if (a==='play'){ if (g()&&!g().done&&g().mode==='chal'){ V.view='game'; return render(); } if (S.modus==='endless' && g() && g().mode==='endless' && !g().done){ V.view='game'; return render(); } return S.modus==='endless'?startEndless():startDaily(); }
@@ -616,7 +645,7 @@ document.addEventListener('click', e=>{
   if (a==='refresh'){ syncAll(false).then(()=>render()); return; }
   if (a==='rper'){ V.rper=+el.dataset.i; return render(); }
   if (a==='rtab'){ V.rtab=+el.dataset.i; return render(); }
-  if (a==='person'){ V.person=el.dataset.p; V.view='person'; V.aliasEdit=false; return render(); }
+  if (a==='person'){ V.person=el.dataset.p; V.view='person'; V.aliasEdit=false; V.rmAsk=false; return render(); }
   if (a==='res-back'){ V.view='results'; V.rtab=1; return render(); }
   if (a==='alias'){ V.aliasEdit=!V.aliasEdit; return render(); }
   if (a==='alias-save'){ const v=document.getElementById('al').value.trim(); if(v) S.alias[V.person]=v; V.aliasEdit=false; save(); return render(); }
@@ -646,7 +675,7 @@ document.addEventListener('keydown', e=>{
 function acceptGo(){
   const I=V.inc, nm=document.getElementById('gn').value.trim();
   if(!nm){ toast('Bitte gib deinen Namen ein'); return; }
-  S.name=nm.slice(0,24); addPerson(I.spid, I.sname);
+  S.name=nm.slice(0,24); addPerson(I.spid, I.sname, true);
   if(!S.chal[I.cid]) S.chal[I.cid]={cid:I.cid, kind:I.kind, role:'recv', word:I.word, spid:I.spid, sname:I.sname, t:Date.now(), my:null, sres:null};
   const c=S.chal[I.cid];
   S.game={mode:'chal', word:I.word, guesses:(c.my&&c.my.guesses)||[], done:false, cid:I.cid};
@@ -667,6 +696,62 @@ function handleIncoming(){
 }
 window.addEventListener('hashchange', ()=>{ if(handleIncoming()) render(); });
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && API_URL && Date.now()-S.last>60000) syncAll(true).then(()=>{ if(['results','person','challenge'].includes(V.view)) render(); }); });
+
+// ====== Sicherung ======
+const BK_URL = API_URL.replace(/\/sync$/,'/backup');
+const BKA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const bkNew=()=>{ const a=new Uint8Array(12); crypto.getRandomValues(a); const t=Array.from(a,b=>BKA[b%32]).join(''); return t.slice(0,4)+'-'+t.slice(4,8)+'-'+t.slice(8); };
+const bkNorm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const bkFmt=n=>n.replace(/(.{4})(?=.)/g,'$1-');
+async function sha(t){ return new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t))); }
+async function bkKeys(code){ const n=bkNorm(code); const id=Array.from(await sha('worte-id:'+n),b=>b.toString(16).padStart(2,'0')).join(''); const key=await crypto.subtle.importKey('raw',await sha('worte-key:'+n),'AES-GCM',false,['encrypt','decrypt']); return {id,key}; }
+async function bkEnc(str,key){ const iv=crypto.getRandomValues(new Uint8Array(12)); const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(str))); const all=new Uint8Array(12+ct.length); all.set(iv); all.set(ct,12); let t=''; all.forEach(x=>t+=String.fromCharCode(x)); return btoa(t); }
+async function bkDec(b,key){ const all=Uint8Array.from(atob(b),c=>c.charCodeAt(0)); return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},key,all.slice(12))); }
+function bkStr(){ const o=Object.assign({},S); delete o.last; delete o.bkH; delete o.bkT; return JSON.stringify(o); }
+let bkBusy=false;
+async function bkRun(force){
+  if(!API_URL||bkBusy||!(window.crypto&&crypto.subtle)) return false;
+  if(!S.bk){ S.bk=bkNew(); save(); }
+  const str=bkStr(); let h=0; for(let i=0;i<str.length;i++) h=(h*31+str.charCodeAt(i))|0; h=h+':'+str.length;
+  if(!force && (S.bkH===h || Date.now()-(S.bkT||0)<30000)) return true;
+  bkBusy=true; let ok=false;
+  try{
+    const {id,key}=await bkKeys(S.bk); const blob=await bkEnc(str,key); if(blob.length>400000) throw 0;
+    const r=await fetch(BK_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({put:{id,blob}})}); const j=await r.json(); if(!j.ok) throw 0;
+    const first=!S.bkT; S.bkH=h; S.bkT=Date.now(); save(); ok=true; if(first) toast('Sicherung eingerichtet. Code unter Einstellungen');
+  }catch(e){}
+  bkBusy=false; return ok;
+}
+async function restoreCode(raw){
+  const n=bkNorm(raw); V.rcode=raw;
+  if(n.length!==12){ V.xmsg='Bitte gib den 12-stelligen Code ein.'; return render(); }
+  V.xmsg='Wird geladen …'; render();
+  try{
+    const {id,key}=await bkKeys(n);
+    const r=await fetch(BK_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({get:id})}); const j=await r.json();
+    if(!j.blob){ V.xmsg='Zu diesem Code gibt es keine Sicherung.'; return render(); }
+    let o; try{ o=JSON.parse(await bkDec(j.blob,key)); }catch(e){ V.xmsg='Zu diesem Code gibt es keine Sicherung.'; return render(); }
+    if(!o.pid||!o.chal) throw 0;
+    S=Object.assign(load(),o); S.bk=bkFmt(n); S.homeDone=true; delete S.bkH; save(); applyTheme(); V.xmsg=''; V.rcode=''; V.view='start'; toast('Wiederhergestellt'); render(); syncAll(true).then(()=>render());
+  }catch(e){ V.xmsg='Das hat nicht geklappt. Prüfe die Verbindung und den Code.'; render(); }
+}
+function viewBackup(){
+  const t=S.bkT?new Date(S.bkT).toLocaleString('de-DE',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
+  return `${hdr(backBtn(),'Sicherung')}
+  <p class="muted" style="margin:18px 0 0;font-size:14px;line-height:1.45">Dein Stand (Name, Statistik, Herausforderungen, Freunde) wird automatisch verschlüsselt auf dem Server gesichert. Mit diesem Code holst du ihn auf einem neuen Gerät zurück.</p>
+  ${S.bk?`<div style="font-size:30px;font-weight:800;letter-spacing:.1em;text-align:center;margin:24px 0 6px;user-select:all">${S.bk}</div><div class="c muted sm" style="min-height:20px">${t?'Zuletzt gesichert: '+t:(V.bkBusy?'Wird gesichert …':'Noch nicht gesichert')}</div>`:`<div class="c muted" style="margin:30px 0">Code wird erstellt …</div>`}
+  <div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost sm" data-a="bk-copy">Code kopieren</button><button class="btn ghost sm" data-a="bk-now">Jetzt sichern</button></div>
+  <div class="card sm" style="margin-top:18px;line-height:1.45">Schreib dir den Code auf oder speichere ihn. Wer ihn hat, kann deinen Stand laden. Ohne den Code gibt es keine Wiederherstellung.</div>`;
+}
+function viewRestore(){
+  return `${hdr(backBtn('restore-back'),'Wiederherstellen')}
+  <p style="margin:22px 0 0;font-size:16px;line-height:1.45">Gib deinen Sicherungscode ein.</p>
+  <p class="muted" style="margin:8px 0 0;font-size:14px;line-height:1.45">Du findest ihn auf dem alten Gerät unter Einstellungen → Sicherung. Der Stand auf diesem Gerät wird ersetzt.</p>
+  <input id="rc" class="txt" autocapitalize="characters" autocomplete="off" maxlength="14" placeholder="XXXX-XXXX-XXXX" value="${esc(V.rcode||'')}" style="margin-top:16px;text-align:center;font-size:22px;letter-spacing:.12em">
+  <div class="c sm" style="min-height:22px;margin-top:8px;color:var(--muted)">${esc(V.xmsg||'')}</div>
+  <button class="btn" data-a="restore-go" style="margin-top:6px">Wiederherstellen</button>`;
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden && API_URL) bkRun(); });
 
 // ====== Umzug auf den Home-Bildschirm ======
 const XFER_URL = API_URL.replace(/\/sync$/,'/xfer');
@@ -699,6 +784,7 @@ function viewAdopt(){
   <input id="xc" class="txt" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6-stelliger Code" value="${esc(V.xcode||'')}" style="margin-top:16px;text-align:center;font-size:22px;letter-spacing:.2em">
   <div class="c sm" style="min-height:22px;margin-top:8px;color:var(--muted)">${esc(V.xmsg||'')}</div>
   <button class="btn" data-a="adopt" style="margin-top:6px">Übernehmen</button>
+  <button class="btn ghost" data-a="restore" data-from="adopt" style="margin-top:12px">Ich habe einen Sicherungscode</button>
   <button class="btn ghost" data-a="adopt-skip" style="margin-top:12px">Ich bin neu hier</button>`;
 }
 function viewPrehome(){
