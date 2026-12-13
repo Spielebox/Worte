@@ -20,10 +20,12 @@ export default {
     const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url);
-    if (req.method !== 'POST' || url.pathname !== '/api/sync') return json({ error: 'not_found' }, 404);
-    let body;
-    try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
-    if (JSON.stringify(body).length > 20000) return json({ error: 'too_large' }, 413);
+    const isX = url.pathname === '/api/xfer';
+    if (req.method !== 'POST' || (url.pathname !== '/api/sync' && !isX)) return json({ error: 'not_found' }, 404);
+    let body, raw;
+    try { raw = await req.text(); body = JSON.parse(raw); } catch { return json({ error: 'bad_json' }, 400); }
+    if (raw.length > (isX ? 450000 : 20000)) return json({ error: 'too_large' }, 413);
+    if (isX) { try { return json(await xfer(body, env, req.headers.get('CF-Connecting-IP') || '')); } catch (e) { return json({ error: 'server', message: String(e && e.message || e) }, 500); } }
     try { return json(await sync(body, env)); } catch (e) { return json({ error: 'server', message: String(e && e.message || e) }, 500); }
   },
 };
@@ -115,4 +117,30 @@ export async function sync(body, env) {
     }
   }
   return out;
+}
+
+// Umzug auf den Home-Bildschirm: Stand kurz ablegen (6-stelliger Code, 30 Minuten, einmal einlösbar)
+export async function xfer(body, env, ip = '') {
+  const kv = env.WORTE;
+  if (typeof body.put === 'string') {
+    if (body.put.length > 400000) throw new Error('too_large');
+    for (let i = 0; i < 10; i++) {
+      const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+      const code = String(n).padStart(6, '0');
+      if (!(await kv.get('x:' + code))) {
+        await kv.put('x:' + code, body.put, { expirationTtl: 1800 });
+        return { ok: true, code };
+      }
+    }
+    throw new Error('no_code');
+  }
+  if (/^\d{6}$/.test(String(body.get || ''))) {
+    const ak = 'xa:' + ip, tries = Number(await kv.get(ak) || 0);
+    if (tries >= 10) return { error: 'rate' };
+    const v = await kv.get('x:' + body.get);
+    if (!v) { await kv.put(ak, String(tries + 1), { expirationTtl: 600 }); return { error: 'unknown' }; }
+    await kv.delete('x:' + body.get);
+    return { ok: true, blob: v };
+  }
+  throw new Error('bad_request');
 }
