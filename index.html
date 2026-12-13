@@ -77,6 +77,10 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp td,table.
 .guide h3{margin:24px 0 0;font-size:16px;font-weight:800;flex:none}
 .grow{flex:1}.sm{font-size:13px}.c{text-align:center}
 .end{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.end.ea{animation:efade .25s ease-out}
+.end.ea .pn{animation:eup .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes efade{from{opacity:0}to{opacity:1}}
+@keyframes eup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .end .pn{width:100%;max-width:480px;background:var(--bg);border-radius:18px 18px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:92%;overflow:auto;border-top:var(--card-bd)}
 .mini{display:grid;grid-template-columns:repeat(5,22px);gap:3px;justify-content:center}.mini .t{width:22px;border-width:0;border-radius:3px;font-size:0}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;height:22px}
@@ -258,7 +262,7 @@ function startEndless(){
 }
 function startDaily(){
   const d=today(), e=S.daily[d];
-  if (e && e.done){ S.game={mode:'daily',word:dailyWord(d),guesses:e.guesses,done:true,date:d}; V.view='game'; V.end=V.end; render(); setTimeout(()=>{V.end='daily'; render();},50); return; }
+  if (e && e.done){ S.game={mode:'daily',word:dailyWord(d),guesses:e.guesses,done:true,solved:!!e.solved,attempts:e.attempts,date:d}; V.view='game'; V.end='daily'; V._ea=true; render(); return; }
   if (e) S.game={mode:'daily',word:dailyWord(d),guesses:e.guesses,done:false,date:d}; else newGame('daily', dailyWord(d), {date:d});
   V.cur=EMPTY;V.pos=0; V.view='game'; render();
 }
@@ -271,7 +275,7 @@ function submit(){
   if (over){ G.done=true; G.solved=solved; G.attempts = solved?G.guesses.length:6; finishGame(); }
   if (G.mode==='daily') S.daily[G.date]={guesses:G.guesses.slice(), done:G.done, solved:!!G.solved, attempts:G.attempts};
   save(); render();
-  if (over){ setTimeout(()=>{ V.end = G.mode; render(); }, 1700); }
+  if (over){ setTimeout(()=>{ V.end = G.mode; V._ea=true; render(); }, 1700); }
 }
 function finishGame(){
   const G=g(); const e={word:G.word, attempts:G.attempts, solved:G.solved, ts:Date.now(), mode:G.mode};
@@ -348,7 +352,7 @@ function miniGrid(G){ return `<div class="mini">${G.guesses.map(w=>[...evaluate(
 function endHTML(G){
   const ok=G.solved, wordRow=`<div class="row" style="width:min(100%,300px);margin:0 auto">${[...G.word].map((c,i)=>`<div class="t ${ok?'c':'x'}" style="font-size:26px">${c}</div>`).join('')}</div>`;
   let body='';
-  const head=`<div class="c muted" style="font-size:14px;font-weight:600">${G.mode==='chal'?'Herausforderung von '+esc(chalSender(G.cid)):G.mode==='daily'?'Tageswort '+G.date.split('-').reverse().join('.'):'Endlos'}</div><div class="c" style="font-size:36px;font-weight:800">${ok?'Geschafft!':'Leider nicht'}</div>${wordRow}<div class="c" style="font-size:18px;font-weight:600">${ok?`in ${G.attempts} von 6 Versuchen`:'nicht gelöst in 6 Versuchen'}</div>`;
+  const head=`<div class="c muted" style="font-size:14px;font-weight:600">${G.mode==='chal'?'Herausforderung von '+esc(chalSender(G.cid)):G.mode==='daily'?'Tageswort '+G.date.split('-').reverse().join('.'):'Endlos'}</div><div class="c" style="font-size:36px;font-weight:800">${ok?'Geschafft!':'Leider nicht'}</div>${wordRow}<div class="c" style="font-size:18px;font-weight:600">${ok?`in ${G.attempts} von 6 Versuchen gelöst`:'Alle 6 Versuche genutzt'}</div>`;
   if (G.mode==='chal'){
     const c=S.chal[G.cid]||{};
     let cmp='';
@@ -361,7 +365,7 @@ function endHTML(G){
   } else {
     body=`${miniGrid(G)}<button class="btn" data-a="next">Nächstes Wort</button><button class="btn ghost" data-a="duel-now">Damit herausfordern</button><button class="btn ghost" data-a="home">Menü</button>`;
   }
-  return `<div class="end"><div class="pn">${head}${body}</div></div>`;
+  return `<div class="end${V._ea?' ea':''}"><div class="pn">${head}${body}</div></div>`;
 }
 function chalSender(cid){ const c=S.chal[cid]; return c? (S.alias[c.spid]||c.sname||'jemand') : 'jemand'; }
 
@@ -482,7 +486,7 @@ function render(){
   const app=document.getElementById('app'); const sc=app.scrollTop; let h='';
   const v=V.view;
   h = v==='start'?viewStart(): v==='game'?viewGame(): v==='settings'?viewSettings(): v==='guide'?viewGuide(): v==='challenge'?viewChallenge(): v==='accept'?viewAccept(): v==='results'?viewResults(): v==='person'?viewPerson(): viewStart();
-  app.innerHTML=h; app.scrollTop = (v==='game')?0:sc;
+  app.innerHTML=h; if (V._ea) setTimeout(()=>{ V._ea=false; },500); app.scrollTop = (v==='game')?0:sc;
   if (V.revealRow>=0) setTimeout(()=>{ V.revealRow=-1; },1700);
 }
 
