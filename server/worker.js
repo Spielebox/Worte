@@ -21,11 +21,13 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url);
     const isX = url.pathname === '/api/xfer';
-    if (req.method !== 'POST' || (url.pathname !== '/api/sync' && !isX)) return json({ error: 'not_found' }, 404);
+    const isB = url.pathname === '/api/backup';
+    if (req.method !== 'POST' || (url.pathname !== '/api/sync' && !isX && !isB)) return json({ error: 'not_found' }, 404);
     let body, raw;
     try { raw = await req.text(); body = JSON.parse(raw); } catch { return json({ error: 'bad_json' }, 400); }
-    if (raw.length > (isX ? 450000 : 20000)) return json({ error: 'too_large' }, 413);
+    if (raw.length > ((isX || isB) ? 450000 : 20000)) return json({ error: 'too_large' }, 413);
     if (isX) { try { return json(await xfer(body, env, req.headers.get('CF-Connecting-IP') || '')); } catch (e) { return json({ error: 'server', message: String(e && e.message || e) }, 500); } }
+    if (isB) { try { return json(await backup(body, env)); } catch (e) { return json({ error: 'server', message: String(e && e.message || e) }, 500); } }
     try { return json(await sync(body, env)); } catch (e) { return json({ error: 'server', message: String(e && e.message || e) }, 500); }
   },
 };
@@ -75,6 +77,15 @@ export async function sync(body, env) {
     }
   }
 
+  // 2c) Reaktion an eine Person (je Absender nur die letzte, Emoji-Nummer 0 bis 5)
+  if (body.react && RE_ID.test(body.react.to || '') && body.react.to !== me.pid && Number.isInteger(body.react.e) && body.react.e >= 0 && body.react.e < 6) {
+    const m = (await getJ('rx:' + body.react.to)) || {};
+    if (m[me.pid] || Object.keys(m).length < 100) {
+      m[me.pid] = { n: myName, e: body.react.e, t: Date.now() };
+      await putJ('rx:' + body.react.to, m, 60 * 60 * 24 * 30);
+    }
+  }
+
   // 3) Tageswort melden (einmal je Datum)
   let myDaily = await getJ('dp:' + me.pid);
   if (body.daily) {
@@ -112,6 +123,8 @@ export async function sync(body, env) {
   }
 
   out.friends = ((await getJ('fr:' + me.pid)) || []).slice(0, 300);
+  const rx = (await getJ('rx:' + me.pid)) || {};
+  out.reacts = Object.entries(rx).map(([pid, v]) => ({ pid, name: v.n, e: v.e, t: v.t })).slice(0, 100);
 
   const pids = (q.pids || []).filter((x) => RE_ID.test(x) && x !== me.pid).slice(0, MAX_PIDS);
   const dates = (q.dates || []).filter((x) => RE_DATE.test(x)).slice(0, MAX_DATES);
@@ -152,6 +165,22 @@ export async function xfer(body, env, ip = '') {
     if (!v) { await kv.put(ak, String(tries + 1), { expirationTtl: 600 }); return { error: 'unknown' }; }
     await kv.delete('x:' + body.get);
     return { ok: true, blob: v };
+  }
+  throw new Error('bad_request');
+}
+
+// Automatische Sicherung: der Stand liegt verschlüsselt unter einer Kennung, die aus dem Wiederherstellungscode abgeleitet wird.
+export async function backup(body, env) {
+  const kv = env.WORTE;
+  const okId = (x) => /^[a-f0-9]{32,64}$/.test(String(x || ''));
+  if (body.put && okId(body.put.id) && typeof body.put.blob === 'string') {
+    if (body.put.blob.length > 400000) throw new Error('too_large');
+    await kv.put('b:' + body.put.id, body.put.blob, { expirationTtl: 60 * 60 * 24 * 400 });
+    return { ok: true, t: Date.now() };
+  }
+  if (okId(body.get)) {
+    const v = await kv.get('b:' + body.get);
+    return v ? { ok: true, blob: v } : { error: 'unknown' };
   }
   throw new Error('bad_request');
 }
