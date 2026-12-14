@@ -80,6 +80,7 @@ textarea.txt{height:90px;padding:10px 14px;font-size:13px}
 .logo .t{width:52px;font-size:28px;text-transform:uppercase}
 .toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;z-index:9;max-width:90%;text-align:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.chp{height:40px;padding:0 16px;border-radius:999px;font:700 14px var(--font);color:var(--text);background:var(--card-bg);border:var(--card-bd)}.chp.on{color:var(--btn-fg);background:var(--btn-bg);border:0}
 .rxrow{display:flex;gap:8px}.rxb{flex:1;height:48px;border-radius:10px;border:var(--card-bd);background:var(--card-bg);font-size:22px;color:var(--text)}.rxb.on{border:2px solid var(--ok)}
 .rxbar{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--card-bg);border:var(--card-bd);border-radius:12px;padding:8px 8px 8px 14px;font-size:14px;font-weight:700;flex:none}.rxbar span{flex:1;min-width:0}
 .rk{display:flex;align-items:center;gap:12px;background:var(--card-bg);border:var(--card-bd);border-radius:12px;padding:12px;margin-top:8px}.rk.me{border:2px solid var(--ok)}.rk.dim{opacity:.6}
@@ -144,7 +145,7 @@ const STANDALONE=navigator.standalone===true||(window.matchMedia&&matchMedia('(d
 let S;
 function load(){
   let o = {}; try { o = JSON.parse(localStorage.getItem(LS) || '{}'); } catch(e){}
-  return Object.assign({pid:rid(20), name:'', theme:'scrabble', modus:'daily', people:{}, alias:{}, cmpOff:{}, chal:{}, daily:{}, hist:[], game:null, queue:[], dailyCmp:{}, last:0, hidden:{}, rx:{}, rxSeen:0, rxSent:{}}, o);
+  return Object.assign({pid:rid(20), name:'', theme:'scrabble', modus:'daily', people:{}, alias:{}, cmpOff:{}, chal:{}, daily:{}, hist:[], game:null, queue:[], dailyCmp:{}, last:0, hidden:{}, rx:{}, rxSeen:0, rxSent:{}, inbox:{}, inDis:{}}, o);
 }
 function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e){} }
 
@@ -264,6 +265,7 @@ function mergeSync(res){
     if (c.role==='recv') addPerson(c.spid, e.sname||c.sname);
   }
   (res.friends||[]).forEach(f=>addPerson(f.pid,f.name));
+  (res.inbox||[]).forEach(it=>{ if(!it||S.chal[it.cid]||S.inDis[it.cid]||S.inbox[it.cid]||S.hidden[it.p]||it.p===S.pid) return; const w=wshift(String(it.w),String(it.cid),-1); if(!ERLAUBT.has(w)) return; S.inbox[it.cid]={cid:it.cid,kind:it.k==='d'?'duel':'puzzle',word:w,sname:it.n||'',spid:it.p,t:it.t||Date.now()}; });
   (res.reacts||[]).forEach(r=>{ if(S.hidden[r.pid]||r.pid===S.pid) return; const o=S.rx[r.pid]; if(!o||o.t!==r.t) S.rx[r.pid]={e:r.e,t:r.t,n:r.name}; });
   for (const [pid,o] of Object.entries(res.daily||{})){ addPerson(pid,o.name); S.dailyCmp[pid]=o; }
 }
@@ -285,7 +287,7 @@ function parseLink(){
 
 // ====== Spiel ======
 const VERSION='1.4';
-const BUILD='20261214065816cc01';
+const BUILD='202612140741311ca9';
 const EMPTY='     ';
 let V = {view:'start', tab:0, rtab:0, person:null, cur:'     ',pos:0, shake:false, end:null, link:'', pick:null, own:'', tabRes:0, inc:null, aliasEdit:false, revealRow:-1};
 const g = () => S.game;
@@ -378,8 +380,8 @@ function viewStart(){
   const sIdx=S.modus==='endless'?1:0;
   return `${hdr('', '', `<span class="gw"><button class="ib" data-a="go" data-v="settings" aria-label="Einstellungen">${ICON.gear}</button>${S.name?'':'<button class="bub" data-a="go" data-v="settings">Trag deinen Namen ein</button>'}</span>`)}
   <div style="margin-top:${S.name?24:48}px;display:flex;flex-direction:column;align-items:center">${logo()}<p class="muted" style="margin:14px 0 0;font-size:15px">in sechs Versuchen raten</p></div>
-  ${rxBar()}
-  <div style="margin-top:${rxBar()?16:40}px;font-size:14px;font-weight:700;margin-bottom:8px">Modus</div>
+  ${rxBar()}${inBar()}
+  <div style="margin-top:${(rxBar()||inBar())?16:40}px;font-size:14px;font-weight:700;margin-bottom:8px">Modus</div>
   ${seg(['Tageswort','Endlos'],sIdx,'mode')}
   ${sIdx?'<div class="muted sm" style="margin-top:8px;min-height:36px">Zufälliges Wort, beliebig oft.</div>':dayCard()}
   <div style="margin-top:16px"><button class="btn" data-a="play">Spielen</button></div>
@@ -467,19 +469,28 @@ function viewGuide(){
   ${sec('Lösungswörter',[['Nomen','Ja, in der Grundform, einige Mehrzahlformen.'],['Verben','Ja, Grundformen und häufige Formen.'],['Adjektive','Ja'],['Adverbien','Ja, nur eine kleine Auswahl.'],['Pronomen, Präpositionen, Artikel','Nein'],['Zahlwörter','Nein'],['Namen, Abkürzungen','Nein'],['Fremdwörter','Nur im Alltag geläufige, keine Fachbegriffe.']])}
   ${sec('Eingaben (Raten)',[['Erlaubt','Alle Wörter der Wörterliste, auch gebeugte Formen, Pronomen, Präpositionen, Artikel und Zahlwörter.'],['Nicht erlaubt','Namen, Abkürzungen und Wörter, die nicht in der Liste stehen.'],['Ungültig','Das Wort wird abgelehnt und kostet keinen Versuch.']])}
   ${sec('Wörterlisten',[['Lösungen',`Etwa ${Math.round(LOESUNG.length/100)*100} Wörter. Daraus wird das gesuchte Wort gezogen.`],['Eingaben',`Etwa ${Math.round(ERLAUBT.size/100)*100} Wörter. Die Lösungen sind darin enthalten.`]])}
-  ${sec('Freunde und Rangliste',[['Verbinden','Unter Ergebnisse, Vergleiche, Freund verbinden gibt es einen Link. Wer ihn öffnet, ist mit dir verbunden, ohne Herausforderung.'],['Rangliste','Sortiert nach Ø Versuche beim Tageswort, nur Tage, an denen beide gespielt haben, mindestens 3 Tage.'],['Reaktion','In der Person unter Vergleiche kannst du ein Emoji schicken. Die Person sieht es auf ihrem Startbildschirm.'],['Entfernen','Unter der Person gibt es „Person entfernen“. Sie verschwindet aus Vergleichen und Rangliste.'],['Serie','Gelöste Tage in Folge. Bei 3, 7, 14, 30, 50, 100 und mehr gibt es einen Glückwunsch.']])}
+  ${sec('Freunde und Rangliste',[['Verbinden','Unter Ergebnisse, Vergleiche, Freund verbinden gibt es einen Link. Wer ihn öffnet, ist mit dir verbunden, ohne Herausforderung.'],['Direkt senden','Beim Herausfordern kannst du verbundene Freunde anwählen. Sie sehen die Herausforderung beim nächsten Öffnen der App und nehmen sie mit einem Tipp an. Ohne Verbindung geht weiterhin der Link.'],['Rangliste','Sortiert nach Ø Versuche beim Tageswort, nur Tage, an denen beide gespielt haben, mindestens 3 Tage.'],['Reaktion','In der Person unter Vergleiche kannst du ein Emoji schicken. Die Person sieht es auf ihrem Startbildschirm.'],['Entfernen','Unter der Person gibt es „Person entfernen“. Sie verschwindet aus Vergleichen und Rangliste.'],['Serie','Gelöste Tage in Folge. Bei 3, 7, 14, 30, 50, 100 und mehr gibt es einen Glückwunsch.']])}
   ${sec('Herausforderung',[['Link','Das Wort steckt im Link. Es gibt kein Konto und keine Anmeldung.'],['Ergebnis','Kommt nach dem Spiel automatisch zurück zu dir.'],['Name','Jeder gibt seinen Namen einmal selbst ein. Du kannst fremde Namen nur bei dir umbenennen.'],['Gleicher Name','Zwei Personen mit gleichem Namen erscheinen als Mia und Mia (2).'],['Duell','Du schickst ein Wort, das du selbst gespielt hast. Es zählt, sobald ihr beide es gespielt habt, auch wenn jemand es nicht gelöst hat (dann 6 Versuche). Offene Duelle zählen noch nicht.'],['Rätsel','Du schickst ein selbst getipptes Wort. Es wird getrennt gezählt und nicht verglichen.'],['Versuche sehen','Den Stand des anderen siehst du erst, wenn du selbst fertig bist.'],['Tageswort','Für alle gleich. Du vergleichst dich damit automatisch mit den Personen in deiner Liste; es zählt, sobald beide den Tag gespielt haben. Dein Stand erscheint erst, wenn du selbst fertig bist.'],['Wertung','Pro Person: gelöst, Ø Versuche pro Runde und Versuche gesamt.'],['Statistik','Unter Ergebnisse: deine Tageswort-Zahlen mit Serie und Verteilung der Versuche.'],['Neues Gerät','Wer Browserdaten löscht oder ein neues Gerät nutzt, zählt als neue Person (außer er nutzt den Sicherungscode).'],['Sicherung','Dein Stand wird automatisch verschlüsselt auf dem Server gesichert. Den Code findest du unter Einstellungen, Sicherung. Mit ihm holst du alles auf einem neuen Gerät zurück.']])}</div>`;
 }
 function sentList(){
   const l=Object.values(S.chal).filter(c=>c.role==='sent').sort((a,b)=>b.t-a.t).slice(0,30);
   if(!l.length) return '<div class="muted sm">Noch nichts verschickt.</div>';
   return l.map(c=>{
-    const rs=c.results||[]; const nm=rs.length?rs.map(r=>esc(personName(r.pid))).join(', '):'wartet';
+    const rs=c.results||[]; const nm=rs.length?rs.map(r=>esc(personName(r.pid))).join(', '):(c.to&&c.to.length?c.to.map(p=>esc(personName(p))).join(', '):'wartet');
     const kind=c.kind==='duel'?'Duell':'Rätsel';
     let badge='<span class="badge">offen</span>';
     if (rs.length){ const r=rs[0]; badge=`<span class="badge c">${c.kind==='duel'?'fertig':(r.solved?r.attempts+' von 6':'nicht gelöst')}</span>`; }
     return `<button class="li" ${rs.length&&S.people[rs[0].pid]?`data-a="person" data-p="${rs[0].pid}"`:''}><span><div class="a">${nm}</div><div class="b">${kind} · ${c.word.toUpperCase()}</div></span>${badge}</button>`;
   }).join('');
+}
+function sendBlock(){
+  const ps=API_URL?allPeople():[]; const sel=ps.filter(p=>V.sel&&V.sel[p]);
+  if(!ps.length) return `<div style="margin-top:16px;flex:none"><button class="btn" data-a="mklink">Link erstellen</button></div>`;
+  const chip=p=>{ const on=V.sel&&V.sel[p]; return `<button class="chp${on?' on':''}" data-a="selp" data-p="${p}">${on?'✓ ':''}${esc(personName(p))}</button>`; };
+  const lab=sel.length===1?'An '+esc(personName(sel[0]))+' senden':'An '+sel.length+' Personen senden';
+  return `<h2 class="s" style="margin-top:18px">Senden an</h2><div style="display:flex;gap:8px;flex-wrap:wrap">${ps.map(chip).join('')}</div>
+  <div class="muted sm" style="margin-top:8px">Die Person sieht die Herausforderung beim nächsten Öffnen der App.</div>
+  <div style="margin-top:14px;flex:none">${sel.length?`<button class="btn" data-a="send-direct">${lab}</button><button class="btn ghost" data-a="mklink" style="margin-top:10px">Stattdessen Link erstellen</button>`:`<button class="btn ghost" data-a="mklink">Link erstellen</button>`}</div>`;
 }
 function viewChallenge(){
   const tab=V.tab;
@@ -497,19 +508,33 @@ function viewChallenge(){
   const lk = V.link ? `<div class="card" style="margin-top:14px"><div class="muted sm" style="font-weight:600">Dein Link</div><div style="font-size:14px;font-weight:600;margin-top:2px;word-break:break-all">${esc(V.link)}</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost sm" data-a="copy">Kopieren</button><button class="btn ghost sm" data-a="shareLink">Teilen</button></div></div>`:'';
   return `${hdr(backBtn(),'Herausfordern')}<p class="muted sm c" style="margin:8px 0 0">Schick ein Wort, bekomm das Ergebnis zurück.</p>
   <div style="margin-top:16px">${seg(['Gespielt','Eigenes Wort'],tab,'ctab')}</div>${body}
-  <div style="margin-top:16px;flex:none"><button class="btn" data-a="mklink">Link erstellen</button></div>${lk}
+  ${sendBlock()}${lk}
   <h2 class="s" style="margin-top:22px">Deine Herausforderungen</h2>${sentList()}
   ${API_URL?'<button class="btn ghost sm" style="margin-top:12px;flex:none;width:100%" data-a="refresh">Ergebnisse abrufen</button>':''}`;
 }
 function ownNorm(){ return norm(V.own.trim()); }
 function ownStatus(){ const w=ownNorm(); if(!w) return ''; if(!/^[a-z]*$/.test(w)) return 'Nur Buchstaben'; if(w.length<5) return ''; if(w.length>5) return 'Zu lang (ae, oe, ue, ss zählen mit)'; return ERLAUBT.has(w)?ICON.ok+' Wort ist in der Liste':'Nicht in der Wortliste'; }
-function createChallenge(){
+function makeChallenge(){
   if(!S.name.trim()){ toast('Trag erst deinen Namen ein'); V.view='settings'; return render(); }
   let kind, word, sres=null;
   if (V.tab===0){ const h=S.hist.find(x=>x.word===V.pick); if(!h){ toast('Wähle ein gespieltes Wort'); return; } kind='duel'; word=h.word; sres={attempts:h.attempts,solved:h.solved}; }
   else { const w=ownNorm(); if(w.length!==5||!ERLAUBT.has(w)){ toast('Bitte ein gültiges 5-Buchstaben-Wort'); return; } kind='puzzle'; word=w; }
   const cid=rid(10); const c={cid, kind, role:'sent', word, t:Date.now(), results:[], my:sres?{attempts:sres.attempts,solved:sres.solved}:null};
-  S.chal[cid]=c; queueAdd({create:{cid, kind, sres}}); V.link=makeLink(c); V.own=''; save(); render(); syncAll(true).then(()=>{ if(V.view==='challenge') render(); });
+  S.chal[cid]=c; queueAdd({create:{cid, kind, sres}}); V.own=''; return c;
+}
+function createChallenge(){
+  const c=makeChallenge(); if(!c) return;
+  V.link=makeLink(c); save(); render(); syncAll(true).then(()=>{ if(V.view==='challenge') render(); });
+}
+function sendDirect(){
+  const to=Object.keys(V.sel||{}).filter(p=>V.sel[p]&&S.people[p]); if(!to.length){ toast('Wähle eine Person'); return; }
+  const c=makeChallenge(); if(!c) return;
+  c.to=to; queueAdd({send:{cid:c.cid,to,w:wshift(c.word,c.cid,1)}}); V.sel={}; V.link=''; save(); render();
+  toast('Gesendet an '+to.map(personName).join(', ')); syncAll(true).then(()=>{ if(V.view==='challenge') render(); });
+}
+function inBar(){
+  const now=Date.now(), l=Object.values(S.inbox).filter(x=>!S.chal[x.cid]&&!S.inDis[x.cid]&&!S.hidden[x.spid]&&now-x.t<30*864e5).sort((a,b)=>b.t-a.t).slice(0,3);
+  return l.map(x=>`<div class="rxbar" style="margin-top:12px"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:14px">${esc(S.people[x.spid]?personName(x.spid):(x.sname||'Jemand'))} fordert dich heraus</div><div class="muted sm" style="font-weight:500">${x.kind==='duel'?'Duell · ein Wort, ein Vergleich':'Rätsel · ein selbst gewähltes Wort'}</div></div><button class="btn sm" style="flex:none;width:auto;height:40px;padding:0 16px" data-a="inc-open" data-c="${x.cid}">Annehmen</button><button class="ib" style="width:36px;height:36px" data-a="inc-dis" data-c="${x.cid}" aria-label="Ablehnen">${ICON.close}</button></div>`).join('');
 }
 function viewAccept(){
   const I=V.inc; return `${hdr('','',' ')}<div class="c" style="margin-top:6px">${logo(40)}</div>
@@ -626,10 +651,13 @@ function viewPerson(){
   <h2 class="s">Reaktion senden</h2>
   <div class="rxrow">${R_EMO.map((e,i)=>`<button class="rxb${(S.rxSent[p]&&S.rxSent[p].e===i)?' on':''}" data-a="react" data-i="${i}" aria-label="Reaktion ${e}">${e}</button>`).join('')}</div>
   <div class="muted sm" style="margin-top:6px">${esc(short)} sieht deine letzte Reaktion.${S.rx[p]?` Von ${esc(short)} zuletzt: ${R_EMO[S.rx[p].e]||''}`:''}</div>
-  <div style="margin-top:auto;padding-top:16px"><button class="btn" data-a="go" data-v="challenge">${esc(short)} herausfordern</button>
+  <div style="margin-top:auto;padding-top:16px"><button class="btn" data-a="go" data-v="challenge" data-pre="${p}">${esc(short)} herausfordern</button>
   ${V.rmAsk?`<div class="card sm" style="margin-top:12px;line-height:1.45">${esc(short)} aus deiner Liste entfernen? Die Person verschwindet aus Vergleichen und Rangliste. Verbindet sie sich später neu, erscheint sie wieder.<div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" data-a="rm-yes">Entfernen</button><button class="btn ghost sm" data-a="rm-no">Abbrechen</button></div></div>`:`<button class="btn ghost sm" data-a="rm-ask" style="margin-top:12px;flex:none;width:100%">Person entfernen</button>`}</div>`;
 }
+function navPush(){ (V.nav=V.nav||[]).push({v:V.view,p:V.person}); if(V.nav.length>10) V.nav.shift(); }
+function navPop(){ const e=(V.nav||[]).pop(); if(!e) return false; V.view=e.v; if(e.p) V.person=e.p; V.aliasEdit=false; V.rmAsk=false; return true; }
 function render(){
+  if(V.view==='start') V.nav=[];
   const app=document.getElementById('app'); if(V.view!=='results'||V.rtab!==0) V.calDay=null; const sc=app.scrollTop; let h='';
   const v=V.view;
   h = v==='start'?viewStart(): v==='game'?viewGame(): v==='settings'?viewSettings(): v==='guide'?viewGuide(): v==='challenge'?viewChallenge(): v==='accept'?viewAccept(): v==='friend'?viewFriend(): v==='friendacc'?viewFriendAcc(): v==='adopt'?viewAdopt(): v==='prehome'?viewPrehome(): v==='install'?viewInstall(): v==='backup'?viewBackup(): v==='restore'?viewRestore(): v==='results'?viewResults(): v==='person'?viewPerson(): viewStart();
@@ -656,6 +684,10 @@ document.addEventListener('click', e=>{
   if (a==='calprev'||a==='calnext'){ const c=V.cal; const d=new Date(c.y,c.m+(a==='calnext'?1:-1),1); V.cal={y:d.getFullYear(),m:d.getMonth()}; return render(); }
   if (a==='calday'){ V.calDay=el.dataset.d; V._ea=true; return render(); }
   if (a==='calclose'){ V.calDay=null; return render(); }
+  if (a==='inc-open'){ const x=S.inbox[el.dataset.c]; if(x){ V.inc={cid:x.cid,kind:x.kind,word:x.word,sname:x.sname,spid:x.spid}; V.view='accept'; } return render(); }
+  if (a==='inc-dis'){ S.inDis[el.dataset.c]=1; save(); return render(); }
+  if (a==='selp'){ V.sel=V.sel||{}; V.sel[el.dataset.p]=!V.sel[el.dataset.p]; return render(); }
+  if (a==='send-direct') return sendDirect();
   if (a==='rx-dismiss'){ S.rxSeen=Date.now(); save(); return render(); }
   if (a==='rm-ask'){ V.rmAsk=true; return render(); }
   if (a==='rm-no'){ V.rmAsk=false; return render(); }
@@ -667,7 +699,8 @@ document.addEventListener('click', e=>{
   if (a==='prehome-skip'){ S.homeSkip=true; save(); V.view='start'; handleIncoming(); return render(); }
   if (a==='greens'){ const G=g(); if(!G||G.done||V.end) return; const gm=greenMap(G); let c=V.cur; for(const [i,ch] of Object.entries(gm)) c=c.slice(0,+i)+ch+c.slice(+i+1); V.cur=c; const n=c.indexOf(' '); V.pos=n>=0?n:4; return render(); }
   if (a==='slot'){ if(g()&&!g().done&&!V.end){ V.pos=+el.dataset.i; render(); } return; }
-  if (a==='go'){ V.view=el.dataset.v; if(V.view==='results') V.rtab=V.rtab||0; V.aliasEdit=false; if(V.view==='challenge') V.link=''; render(); if(V.view==='results'||V.view==='challenge') syncAll(true).then(()=>render()); return; }
+  if (a==='go'){ if(el.dataset.v==='challenge'||el.dataset.v==='results') navPush(); if(el.dataset.pre) V.sel={[el.dataset.pre]:true}; V.view=el.dataset.v; if(V.view==='results') V.rtab=V.rtab||0; V.aliasEdit=false; if(V.view==='challenge') V.link=''; render(); if(V.view==='results'||V.view==='challenge') syncAll(true).then(()=>render()); return; }
+  if (a==='back' && (V.view==='challenge'||V.view==='results') && navPop()){ V.end=null; return render(); }
   if (a==='back'){ V.view = (V.view==='guide'||V.view==='install'||V.view==='backup')?'settings':(V.view==='friend')?'results':'start'; V.end=null; return render(); }
   if (a==='home'){ V.view='start'; V.end=null; if (g()&&g().mode==='chal'&&g().done) S.game=null; return render(); }
   if (a==='mode'){ S.modus=+el.dataset.i?'endless':'daily'; save(); return render(); }
@@ -682,8 +715,8 @@ document.addEventListener('click', e=>{
   if (a==='refresh'){ syncAll(false).then(()=>render()); return; }
   if (a==='rper'){ V.rper=+el.dataset.i; return render(); }
   if (a==='rtab'){ V.rtab=+el.dataset.i; return render(); }
-  if (a==='person'){ V.person=el.dataset.p; V.view='person'; V.aliasEdit=false; V.rmAsk=false; return render(); }
-  if (a==='res-back'){ V.view='results'; V.rtab=1; return render(); }
+  if (a==='person'){ navPush(); V.person=el.dataset.p; V.view='person'; V.aliasEdit=false; V.rmAsk=false; return render(); }
+  if (a==='res-back'){ if(!navPop()){ V.view='results'; V.rtab=1; } return render(); }
   if (a==='alias'){ V.aliasEdit=!V.aliasEdit; return render(); }
   if (a==='alias-save'){ const v=document.getElementById('al').value.trim(); if(v) S.alias[V.person]=v; V.aliasEdit=false; save(); return render(); }
   if (a==='alias-reset'){ delete S.alias[V.person]; V.aliasEdit=false; save(); return render(); }
