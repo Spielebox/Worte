@@ -285,7 +285,7 @@ function parseLink(){
 
 // ====== Spiel ======
 const VERSION='1.4';
-const BUILD='2026121322002886ec';
+const BUILD='20261214065816cc01';
 const EMPTY='     ';
 let V = {view:'start', tab:0, rtab:0, person:null, cur:'     ',pos:0, shake:false, end:null, link:'', pick:null, own:'', tabRes:0, inc:null, aliasEdit:false, revealRow:-1};
 const g = () => S.game;
@@ -393,13 +393,15 @@ function rxBar(){
   return `<div class="rxbar"><span>${l.map(([p,o])=>`${R_EMO[o.e]||''} ${esc(S.people[p]?personName(p):(o.n||'Jemand'))}`).join(' · ')}</span><button class="ib" style="width:36px;height:36px" data-a="rx-dismiss" aria-label="Schließen">${ICON.close}</button></div>`;
 }
 function dayCard(){
-  const e=S.daily[today()], st=streaks();
-  const tile=(c)=>`<span style="width:20px;height:20px;border-radius:4px;box-sizing:border-box;background:${c==='_'?'transparent':c==='c'?'var(--c-bg)':c==='p'?'var(--p-bg)':'var(--x-bg)'};border:2px solid ${c==='_'?'rgba(183,211,220,.55)':'transparent'}"></span>`;
-  let pat='_____', t1='Tageswort wartet', t2='Heute noch nicht gespielt', chk='';
-  if (e && e.done){ const G=e.guesses||[]; pat=G.length?[...evaluate(G[G.length-1],dailyWord(today()))].join(''):'_____'; t1=e.solved?'Heute gelöst':'Heute nicht gelöst'; t2=e.solved?`in ${e.attempts} Versuchen`:'Alle 6 Versuche genutzt'; if(e.solved) chk='<span style="color:var(--c-bg);font-size:22px;font-weight:800">✓</span>'; }
+  const e=S.daily[today()], st=streaks(), w=dailyWord(today());
+  const col=c=>c==='c'?'var(--c-bg)':c==='p'?'var(--p-bg)':'var(--x-bg)';
+  const tile=(c)=>`<span style="width:20px;height:20px;border-radius:4px;box-sizing:border-box;background:${c==='_'?'transparent':col(c)};border:2px solid ${c==='_'?'rgba(183,211,220,.55)':'transparent'}"></span>`;
+  const grid=rows=>`<div style="display:flex;flex-direction:column;gap:2px;flex:none">${rows.map(r=>`<div style="display:flex;gap:2px">${[...r].map(c=>`<i style="display:block;width:10px;height:10px;border-radius:2px;background:${col(c)}"></i>`).join('')}</div>`).join('')}</div>`;
+  let left=`<div style="display:flex;gap:3px;flex:none">${[...'_____'].map(tile).join('')}</div>`, t1='Tageswort wartet', t2='Heute noch nicht gespielt', chk='';
+  if (e && e.done){ const G=e.guesses||[]; if(G.length) left=grid(G.map(x=>[...evaluate(x,w)].join(''))); t1=e.solved?'Heute gelöst':'Heute nicht gelöst'; t2=e.solved?`in ${e.attempts} Versuchen`:`Das Wort war ${w.toUpperCase()}`; if(e.solved) chk='<span style="color:var(--c-bg);font-size:22px;font-weight:800">✓</span>'; }
   else if (e){ t1='Tageswort angefangen'; t2=`${(e.guesses||[]).length} Versuche, mach weiter`; }
-  if (st.cur>0) t2+=` · Serie: ${st.cur}`;
-  return `<div class="card" style="display:flex;align-items:center;gap:14px;margin-top:8px"><div style="display:flex;gap:3px;flex:none">${[...pat].map(tile).join('')}</div><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px">${t1}</div><div class="muted sm">${t2}</div></div>${chk}</div>`;
+  if (st.cur>0 || (e&&e.done&&!e.solved)) t2+=(e&&e.done&&!e.solved?'<br>':' · ')+`Serie: ${st.cur}`;
+  return `<div class="card" style="display:flex;align-items:center;gap:14px;margin-top:8px">${left}<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px">${t1}</div><div class="muted sm">${t2}</div></div>${chk}</div>`;
 }
 function dailyInfo(){ const e=S.daily[today()]; if(e&&e.done) return e.solved?`Heute gelöst in ${e.attempts} Versuchen.`:'Heute nicht gelöst.'; if(e) return 'Angefangen, mach weiter.'; return 'Ein Wort pro Tag, für alle gleich.'; }
 function viewGame(){
