@@ -86,6 +86,20 @@ export async function sync(body, env) {
     }
   }
 
+  // 2d) Herausforderung direkt an verbundene Personen schicken (Eingang je Empfänger)
+  if (body.send && RE_ID.test(body.send.cid || '') && typeof body.send.w === 'string' && /^[a-z]{5}$/.test(body.send.w)) {
+    const c = await getJ('c:' + body.send.cid);
+    if (c && c.spid === me.pid) {
+      for (const to of (body.send.to || []).filter((x) => RE_ID.test(x) && x !== me.pid).slice(0, 10)) {
+        const ib = (await getJ('ib:' + to)) || [];
+        if (!ib.some((x) => x.cid === body.send.cid)) {
+          ib.push({ cid: body.send.cid, k: c.kind === 'duel' ? 'd' : 'p', w: body.send.w, n: myName, p: me.pid, t: Date.now() });
+          await putJ('ib:' + to, ib.slice(-30), 60 * 60 * 24 * 30);
+        }
+      }
+    }
+  }
+
   // 3) Tageswort melden (einmal je Datum)
   let myDaily = await getJ('dp:' + me.pid);
   if (body.daily) {
@@ -123,6 +137,7 @@ export async function sync(body, env) {
   }
 
   out.friends = ((await getJ('fr:' + me.pid)) || []).slice(0, 300);
+  out.inbox = (await getJ('ib:' + me.pid)) || [];
   const rx = (await getJ('rx:' + me.pid)) || {};
   out.reacts = Object.entries(rx).map(([pid, v]) => ({ pid, name: v.n, e: v.e, t: v.t })).slice(0, 100);
 
